@@ -1,0 +1,191 @@
+/*
+ * SGES - Jetons du Design System officiel (docs/DESIGN_CHARTER.md, sections 2 et 3).
+ * La charte prevaut : ne modifier une valeur ici qu'en accord avec elle.
+ */
+
+:root {
+  /* Couleur principale : Bleu du logo SGES #3DB1E1 (15/07/2026, echantillonne sur logo.png).
+     Le 500 est le bleu exact du logo ; le 600 (interactive : boutons/liens) est une version
+     legerement plus profonde du meme bleu pour rester lisible avec du texte blanc. */
+  --sges-primary-50:  #ECF8FD;
+  --sges-primary-100: #CDEFFB;
+  --sges-primary-200: #A0E0F6;
+  --sges-primary-300: #66CBEE;
+  --sges-primary-400: #47B9E6;
+  --sges-primary-500: #3DB1E1;
+  --sges-primary-600: #1E9AD1;
+  --sges-primary-700: #197EAD;
+  --sges-primary-800: #1A6789;
+  --sges-primary-900: #1B5672;
+  --sges-primary-950: #12384C;
+  /* Primaire = bleu EXACT du logo (#3DB1E1, teinte 500), a la demande de l'utilisateur.
+     Sur fond primaire, le texte est fonce (le blanc n'a pas assez de contraste) - voir .sges-btn-primary. */
+  --sges-primary: var(--sges-primary-500);
+  --sges-primary-hover: var(--sges-primary-600);
+  --sges-primary-active: var(--sges-primary-700);
+  --sges-primary-light: var(--sges-primary-100);
+  --sges-primary-soft: var(--sges-primary-50);
+  --sges-primary-soft-strong: var(--sges-primary-100);
+
+  /* Degrade de marque (identite / dashboard) : bleu -> vert du logo SGES (15/07/2026) */
+  --sges-gradient-brand: linear-gradient(135deg, #3DB1E1 0%, #47B9E6 45%, #44B374 100%);
+  --sges-gradient-brand-deep: linear-gradient(135deg, #197EAD 0%, #1E9AD1 100%);
+  --sges-accent: #8B5CF6;
+  --sges-accent-soft: #F3EFFE;
+
+  /* Texte pose sur un fond doux de la couleur primaire (avatars, badges, onglet actif) */
+  --sges-on-primary-soft: var(--sges-primary-700);
+
+  /* Couleurs d'accent secondaires (dashboard, icones circulaires) : violet et turquoise */
+  --sges-violet: #8B5CF6;
+  --sges-violet-soft: #F3EFFE;
+  --sges-violet-text: #7C3AED;
+  --sges-turquoise: #0D9488;
+  --sges-turquoise-soft: #D7F5F1;
+  --sges-turquoise-text: #0F766E;
+
+  /* Etats (plein / survol / fond doux / texte sur doux) - palette du 15/07/2026 */
+  --sges-success: #44B374;
+  --sges-success-hover: #2F9A5E;
+  --sges-success-soft: #DEF3E7;
+  --sges-success-text: #2A7A4C;
+  --sges-warning: #F59E0B;
+  --sges-warning-hover: #D97706;
+  --sges-warning-soft: #FEF3C7;
+  --sges-warning-text: #B45309;
+  --sges-danger: #EF4444;
+  --sges-danger-hover: #DC2626;
+  --sges-danger-soft: #FEE2E2;
+  --sges-danger-text: #B91C1C;
+  --sges-info: #3B82F6;
+  --sges-info-hover: #2563EB;
+  --sges-info-soft: #DBEAFE;
+  --sges-info-text: #1D4ED8;
+
+  /* Neutres : echelle Slate (texte #0F172A / #475569 / #94A3B8, bordures #E2E8F0) - 15/07/2026 */
+  --sges-gray-900: #0F172A;
+  --sges-gray-800: #1E293B;
+  --sges-gray-700: #334155;
+  --sges-gray-600: #475569;
+  --sges-gray-500: #64748B;
+  --sges-gray-400: #94A3B8;
+  --sges-gray-300: #CBD5E1;
+  --sges-gray-200: #E2E8F0;
+  --sges-gray-100: #F1F5F9;
+  --sges-gray-50:  #F8FAFC;
+
+  /* Charte §2 - Fonds et textes (fond general jamais blanc pur, sidebar blanche) */
+  --sges-bg: #F8FAFC;
+  --sges-surface: #FFFFFF;
+  --sges-surface-muted: var(--sges-gray-100);
+  --sges-surface-sunken: var(--sges-gray-200);
+  --sges-border: var(--sges-gray-200);
+  --sges-border-strong: var(--sges-gray-300);
+  --sges-text: var(--sges-gray-900);
+  --sges-text-secondary: var(--sges-gray-600);
+  --sges-text-muted: var(--sges-gray-400);
+
+  /* Charte §3 - Sidebar blanche, menu actif bleu clair + barre coloree */
+  --sges-sidebar-bg: #FFFFFF;
+  --sges-sidebar-text: var(--sges-gray-600);
+  --sges-sidebar-text-active: var(--sges-primary-700);
+  --sges-sidebar-active-accent: var(--sges-primary-600);
+  --sges-sidebar-active-bg: var(--sges-primary-50);
+  --sges-sidebar-hover-bg: var(--sges-gray-50);
+  --sges-sidebar-border: var(--sges-gray-200);
+
+  /* Charte §2 - Typographie : Inter, repli Manrope puis System UI */
+  --sges-font-family: 'Inter', 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sges-font-display: var(--sges-font-family);
+
+  /* Charte §2 - Coins arrondis (petits 8, inputs/boutons 12, cards 18, modales 24) */
+  --sges-radius-sm: 8px;
+  --sges-radius: 12px;
+  --sges-radius-lg: 18px;
+  --sges-radius-xl: 24px;
+  --sges-radius-full: 999px;
+
+  /* Charte §2 - Ombres presque invisibles */
+  --sges-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.05);
+  --sges-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.07);
+  --sges-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.06), 0 24px 48px rgba(0, 0, 0, 0.10);
+  --sges-focus-ring: 0 0 0 3px rgba(30, 154, 209, 0.22);
+
+  /* Charte §2 - Animations : 150-250 ms, ease-out */
+  --sges-transition: 0.2s ease-out;
+
+  /* Charte §3 - Shell : sidebar 280px, navbar 72px */
+  --sges-sidebar-width: 280px;
+  --sges-topbar-height: 72px;
+
+  /* Aliases de compatibilite (anciens noms encore potentiellement references) */
+  --sges-primary-dark: var(--sges-primary-hover);
+  --sges-secondary: var(--sges-success);
+  --sges-error: var(--sges-danger);
+  --sges-text-primary: var(--sges-text);
+  --sges-text-disabled: var(--sges-text-muted);
+  --sges-navbar-bg: var(--sges-surface);
+  --sges-shadow-canvas: var(--sges-shadow-sm);
+
+  color-scheme: light;
+}
+
+/*
+ * Mode sombre (optionnel, bascule navbar - le clair reste le defaut, charte §2).
+ * Tout le design system etant construit sur ces jetons, la surcharge suffit.
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Gamme de gris inversee (les composants l'utilisent pour fonds/hovers/bordures) */
+  --sges-gray-50:  #1A2232;
+  --sges-gray-100: #212B3F;
+  --sges-gray-200: #2B374F;
+  --sges-gray-300: #3A4763;
+  --sges-gray-400: #64748B;
+  --sges-gray-500: #94A3B8;
+  --sges-gray-600: #B4C0D3;
+  --sges-gray-700: #CBD5E1;
+  --sges-gray-800: #E2E8F0;
+  --sges-gray-900: #F1F5F9;
+
+  --sges-bg: #0D1220;
+  --sges-surface: #151C2C;
+  --sges-surface-muted: var(--sges-gray-100);
+  --sges-surface-sunken: var(--sges-gray-200);
+  --sges-border: #253048;
+  --sges-border-strong: #34425F;
+  --sges-text: #F1F5F9;
+  --sges-text-secondary: #A6B2C8;
+  --sges-text-muted: #64748B;
+
+  --sges-sidebar-bg: #10182A;
+  --sges-sidebar-text: #A6B2C8;
+  --sges-sidebar-text-active: #7CD0F0;
+  --sges-sidebar-active-bg: rgba(30, 154, 209, 0.20);
+  --sges-sidebar-hover-bg: rgba(148, 163, 184, 0.08);
+  --sges-sidebar-border: #1F2A40;
+
+  --sges-primary-soft: rgba(30, 154, 209, 0.18);
+  --sges-primary-soft-strong: rgba(30, 154, 209, 0.30);
+  --sges-primary-light: rgba(30, 154, 209, 0.30);
+  --sges-on-primary-soft: #7CD0F0;
+
+  --sges-success-soft: rgba(68, 179, 116, 0.18);
+  --sges-success-text: #6FD79E;
+  --sges-warning-soft: rgba(245, 158, 11, 0.16);
+  --sges-warning-text: #FBBF24;
+  --sges-danger-soft: rgba(239, 68, 68, 0.16);
+  --sges-danger-text: #F87171;
+  --sges-info-soft: rgba(59, 130, 246, 0.16);
+  --sges-info-text: #60A5FA;
+  --sges-violet-soft: rgba(139, 92, 246, 0.16);
+  --sges-violet-text: #A78BFA;
+  --sges-turquoise-soft: rgba(13, 148, 136, 0.18);
+  --sges-turquoise-text: #2DD4BF;
+
+  --sges-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.28);
+  --sges-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.34);
+  --sges-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.4), 0 24px 48px rgba(0, 0, 0, 0.45);
+  --sges-focus-ring: 0 0 0 3px rgba(61, 177, 225, 0.32);
+}

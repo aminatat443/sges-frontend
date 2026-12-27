@@ -1,0 +1,2412 @@
+/*
+ * SGES - Feuille de style du Design System officiel (docs/DESIGN_CHARTER.md).
+ * Chargee apres variables.css et bootstrap.min.css (CDN).
+ *
+ * La charte interdit les composants Bootstrap visibles : Bootstrap n'est conserve que
+ * pour la grille (row/col), quelques utilitaires (d-flex, gap, mb-*), le comportement JS
+ * des modales et des toasts. Tous les composants visibles sont definis ici :
+ *   1. Composants natifs `.sges-*` (a utiliser pour tout nouvel ecran).
+ *   2. Skin de compatibilite : les classes Bootstrap encore presentes dans les vues
+ *      existantes (.btn, .card, .table, .form-control...) sont restylees aux jetons SGES
+ *      pour qu'aucun ecran ne conserve l'apparence Bootstrap d'origine (charte, §3
+ *      « Composants interdits »).
+ */
+
+/* ================= Base ================= */
+
+html { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: inherit; }
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden; /* CLAUDE.md §7 : jamais de defilement horizontal du document */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+img { max-width: 100%; height: auto; }
+
+body {
+  font-family: var(--sges-font-family);
+  font-size: 15px;
+  line-height: 1.55;
+  background-color: var(--sges-bg); /* jamais blanc pur (charte §2) */
+  color: var(--sges-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Charte §2 - Typographie : H1 36 / H2 30 / H3 24, poids max 700 */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--sges-text);
+  line-height: 1.2;
+}
+
+h1, .h1 { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; }
+h2, .h2 { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+h3, .h3 { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
+h4, .h4 { font-size: 20px; font-weight: 600; }
+h5, .h5 { font-size: 18px; font-weight: 600; }
+
+small, .text-small { font-size: 13px; }
+
+.text-secondary { color: var(--sges-text-secondary) !important; }
+
+a { color: var(--sges-primary); text-decoration: none; transition: color var(--sges-transition); }
+a:hover { color: var(--sges-primary-hover); }
+
+/* Charte §2 - Focus toujours visible, contour bleu 2px, jamais supprime */
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--sges-primary);
+  outline-offset: 2px;
+}
+
+::selection { background: var(--sges-primary-soft-strong); }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--sges-gray-300); border-radius: 999px; border: 3px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* Transitions de page fluides (View Transitions API, amelioration progressive Chrome/Edge) */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.18s; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+}
+
+/* Touches clavier (raccourcis) */
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  padding: 2px 6px;
+  background: var(--sges-surface);
+  border: 1px solid var(--sges-border);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  font-family: var(--sges-font-family);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sges-text-secondary);
+  line-height: 1.3;
+}
+
+/* ================= App Shell (charte §3 : sidebar blanche 280px, navbar 72px) ================= */
+
+.sges-shell { min-height: 100vh; }
+
+.sges-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sges-sidebar-width);
+  background: var(--sges-sidebar-bg); /* blanche, jamais noire (charte §2) */
+  border-right: 1px solid var(--sges-sidebar-border);
+  display: flex;
+  flex-direction: column;
+  z-index: 1040;
+  overflow-y: auto;
+  transition: transform 0.25s ease-out;
+}
+
+.sges-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 20px 16px;
+  color: var(--sges-text);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Logo : seul usage autorise du degrade de marque (charte §2, cas exceptionnel d'identite) */
+.sges-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--sges-radius-lg);
+  background: var(--sges-gradient-brand);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+  flex: none;
+}
+
+/* Logo image (fichier depose dans public/assets/images/) dans la sidebar */
+.sges-sidebar-logo-img {
+  width: auto;
+  height: auto;
+  max-width: 210px;
+  max-height: 60px;
+  object-fit: contain;
+  flex: none;
+}
+
+.sges-sidebar-brand small {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--sges-text-muted);
+  letter-spacing: 0.01em;
+}
+
+.sges-nav { padding: 8px 16px 16px; flex: 1; display: flex; flex-direction: column; }
+/* La section Administration est repoussee en bas de la barre laterale (charte : acces admin en pied). */
+.sges-nav-admin { margin-top: auto; }
+
+.sges-nav-section {
+  margin: 20px 12px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sges-text-muted);
+}
+
+.sges-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 40px;
+  padding: 0 12px;
+  margin-bottom: 2px;
+  border-radius: 14px;
+  color: var(--sges-sidebar-text);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color var(--sges-transition), color var(--sges-transition);
+}
+
+.sges-nav-item svg { flex: none; width: 18px; height: 18px; opacity: 0.85; }
+
+.sges-nav-item:hover {
+  color: var(--sges-gray-900);
+  background: var(--sges-sidebar-hover-bg);
+}
+
+/* Menu actif : fond bleu tres clair + barre coloree + texte et icone bleus (charte §3) */
+.sges-nav-item.active {
+  color: var(--sges-sidebar-text-active);
+  background: var(--sges-sidebar-active-bg);
+  font-weight: 600;
+}
+
+.sges-nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: -16px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--sges-sidebar-active-accent);
+  animation: sges-barre-active 0.2s ease-out;
+}
+
+@keyframes sges-barre-active {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+.sges-nav-item.active svg { color: var(--sges-sidebar-active-accent); opacity: 1; }
+
+.sges-nav-badge {
+  margin-left: auto;
+  min-width: 18px;
+  padding: 1px 7px;
+  border-radius: var(--sges-radius-full);
+  background: var(--sges-danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.sges-main {
+  margin-left: var(--sges-sidebar-width);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Navbar minimaliste : 72px, blanche, bordure inferieure discrete (charte §3) */
+.sges-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: var(--sges-topbar-height);
+  padding: 0 32px;
+  background: var(--sges-surface);
+  border-bottom: 1px solid var(--sges-border);
+  transition: box-shadow var(--sges-transition);
+}
+
+.sges-topbar.est-defilee { box-shadow: var(--sges-shadow-sm); }
+
+/* Fil d'ariane / titre courant (charte §3 - breadcrumb) */
+.sges-topbar-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sges-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sges-fil-ariane {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.sges-fil-ariane a { color: var(--sges-text-secondary); font-weight: 500; }
+.sges-fil-ariane a:hover { color: var(--sges-text); }
+.sges-fil-ariane .separateur { color: var(--sges-text-muted); }
+.sges-fil-ariane .courant { color: var(--sges-text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+
+/* Recherche globale (charte §3 : pilule, icone a gauche, animation au focus) */
+.sges-recherche-globale {
+  position: relative;
+  align-items: center;
+  margin-left: auto;
+  color: var(--sges-text-muted);
+}
+
+.sges-recherche-globale svg {
+  position: absolute;
+  left: 15px;
+  pointer-events: none;
+}
+
+.sges-recherche-globale input {
+  width: 260px;
+  height: 42px;
+  padding: 0 16px 0 40px;
+  background: var(--sges-gray-100);
+  border: 1px solid transparent;
+  border-radius: var(--sges-radius-full);
+  font-family: var(--sges-font-family);
+  font-size: 14px;
+  color: var(--sges-text);
+  transition: width 0.25s ease-out, background-color var(--sges-transition),
+    border-color var(--sges-transition), box-shadow var(--sges-transition);
+}
+
+.sges-recherche-globale input::placeholder { color: var(--sges-text-muted); }
+
+.sges-recherche-globale input {
+  padding-right: 62px;
+}
+
+.sges-recherche-globale input:focus {
+  outline: none;
+  width: 340px;
+  background: var(--sges-surface);
+  border-color: var(--sges-primary);
+  box-shadow: var(--sges-focus-ring);
+}
+
+.sges-recherche-globale .raccourci {
+  position: absolute;
+  right: 12px;
+  cursor: pointer;
+  background: var(--sges-surface);
+}
+
+/* Icone de la navbar (notifications) avec indicateur discret de non-lus */
+.sges-topbar-icone {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--sges-radius-full);
+  color: var(--sges-text-secondary);
+  transition: background-color var(--sges-transition), color var(--sges-transition);
+}
+
+.sges-topbar-icone:hover { background: var(--sges-gray-100); color: var(--sges-text); }
+
+/* Bouton "retour a la page precedente" (haut du contenu, juste au-dessus du titre/de la salutation) */
+.sges-retour {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  margin-bottom: 18px;
+  padding: 8px 16px 8px 12px;
+  background: var(--sges-surface);
+  border: 1px solid var(--sges-border);
+  border-radius: var(--sges-radius-full);
+  color: var(--sges-text-secondary);
+  font-family: var(--sges-font-family);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--sges-transition), border-color var(--sges-transition), background-color var(--sges-transition), transform var(--sges-transition);
+}
+.sges-retour:hover { color: var(--sges-primary); border-color: var(--sges-primary); background: var(--sges-primary-soft); transform: translateX(-2px); }
+
+/* Bandeau du nom de l'etablissement, tout en haut du dashboard */
+.sges-etab-entete {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: 100%;
+  margin-bottom: 14px;
+  padding: 7px 16px 7px 12px;
+  background: var(--sges-primary-soft);
+  color: var(--sges-on-primary-soft);
+  border-radius: var(--sges-radius-full);
+  font-size: 14px;
+  font-weight: 600;
+}
+.sges-etab-entete-icone { display: inline-flex; flex: none; }
+.sges-etab-entete > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Champ de recherche / filtre en temps reel d'un tableau (filtrage cote client, voir app.js) */
+.sges-recherche-table { position: relative; display: flex; align-items: center; }
+.sges-recherche-table svg { position: absolute; left: 14px; color: var(--sges-text-muted); pointer-events: none; }
+.sges-recherche-table input {
+  width: 100%;
+  height: 46px;
+  padding: 0 16px 0 40px;
+  border: 1px solid var(--sges-border-strong);
+  border-radius: var(--sges-radius);
+  background: var(--sges-surface);
+  color: var(--sges-text);
+  font-family: var(--sges-font-family);
+  font-size: 14.5px;
+  transition: border-color var(--sges-transition), box-shadow var(--sges-transition);
+}
+.sges-recherche-table input::placeholder { color: var(--sges-text-muted); }
+.sges-recherche-table input:focus { outline: none; border-color: var(--sges-primary); box-shadow: var(--sges-focus-ring); }
+
+/* Cases de rattachement multi-services (formulaire utilisateur) : chips cochables */
+.sges-choix-service {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid var(--sges-border-strong);
+  border-radius: var(--sges-radius-full);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sges-text);
+  transition: border-color var(--sges-transition), background-color var(--sges-transition), color var(--sges-transition);
+}
+.sges-choix-service:hover { border-color: var(--sges-primary); }
+.sges-choix-service input { accent-color: var(--sges-primary); width: 16px; height: 16px; }
+.sges-choix-service:has(input:checked) { border-color: var(--sges-primary); background: var(--sges-primary-soft); color: var(--sges-on-primary-soft); }
+
+/* ===== Indicateur de workflow clinique (module demo CHU Novacare) - Design System SGES ===== */
+.sges-workflow { display: flex; gap: 18px; overflow-x: auto; padding: 4px 2px 10px; }
+.sges-workflow-etape {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 0 auto;
+  min-width: 200px;
+  padding: 12px 14px;
+  border: 1px solid var(--sges-border);
+  border-radius: var(--sges-radius-lg);
+  background: var(--sges-surface);
+}
+.sges-workflow-etape:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  right: -18px;
+  top: 50%;
+  width: 18px;
+  height: 2px;
+  background: var(--sges-border-strong);
+}
+.sges-workflow-puce {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--sges-radius-full);
+  background: var(--sges-surface-muted);
+  color: var(--sges-text-secondary);
+}
+.sges-workflow-txt .titre { font-size: 13px; font-weight: 600; color: var(--sges-text); }
+.sges-workflow-txt .desc { font-size: 11.5px; color: var(--sges-text-muted); }
+.sges-workflow-etape.fait { border-color: var(--sges-success); }
+.sges-workflow-etape.fait .sges-workflow-puce { background: var(--sges-success-soft); color: var(--sges-success-text); }
+.sges-workflow-etape.actif { border-color: var(--sges-primary); }
+.sges-workflow-etape.actif .sges-workflow-puce { background: var(--sges-primary-soft); color: var(--sges-on-primary-soft); }
+.sges-workflow-etape.visa.attente { border-style: dashed; }
+.sges-workflow-etape.visa .sges-workflow-puce { background: var(--sges-warning-soft); color: var(--sges-warning-text); }
+
+/* Donnee officielle (venue de l'Etat / DPU) verrouillee en lecture seule */
+.sges-officiel-verrouille { opacity: 0.9; }
+.sges-officiel-cadenas { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--sges-text-muted); }
+
+.sges-point-notif {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--sges-radius-full);
+  background: var(--sges-danger);
+  border: 2px solid var(--sges-surface);
+}
+
+/* Profil utilisateur avec menu deroulant (charte §3) */
+.sges-profil { position: relative; }
+
+.sges-profil-bouton {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 6px 6px;
+  border: 0;
+  background: none;
+  border-radius: var(--sges-radius);
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--sges-font-family);
+  transition: background-color var(--sges-transition);
+}
+
+.sges-profil-bouton:hover { background: var(--sges-gray-100); }
+.sges-profil-bouton .chevron { color: var(--sges-text-muted); transition: transform var(--sges-transition); }
+.sges-profil.ouvert .sges-profil-bouton .chevron { transform: rotate(180deg); }
+
+.sges-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 260px;
+  padding: 8px;
+  background: var(--sges-surface);
+  border: 1px solid var(--sges-border);
+  border-radius: var(--sges-radius-lg);
+  box-shadow: var(--sges-shadow-lg);
+  opacity: 0;
+  transform: translateY(-6px);
+  visibility: hidden;
+  transition: opacity var(--sges-transition), transform var(--sges-transition), visibility var(--sges-transition);
+  z-index: 1050;
+}
+
+.sges-profil.ouvert .sges-menu { opacity: 1; transform: none; visibility: visible; }
+
+.sges-menu-entete {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+}
+
+.sges-menu-entete .nom { font-size: 14px; font-weight: 600; }
+.sges-menu-entete .detail { font-size: 12.5px; color: var(--sges-text-secondary); }
+
+.sges-menu-separateur { height: 1px; margin: 6px 4px; background: var(--sges-border); }
+
+.sges-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  border-radius: var(--sges-radius-sm);
+  font-family: var(--sges-font-family);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sges-text);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color var(--sges-transition), color var(--sges-transition);
+}
+
+.sges-menu-item:hover { background: var(--sges-gray-50); color: var(--sges-text); }
+.sges-menu-item svg { color: var(--sges-text-secondary); flex: none; }
+.sges-menu-item .sges-nav-badge { margin-left: auto; }
+
+.sges-menu-item-danger { color: var(--sges-danger); }
+.sges-menu-item-danger:hover { background: var(--sges-danger-soft); color: var(--sges-danger-text); }
+.sges-menu-item-danger svg { color: currentColor; }
+
+.sges-topbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* ================= Panneau de notifications flottant (navbar, facon GitHub/Linear) ================= */
+
+.sges-notif { position: relative; }
+
+.sges-notif-panneau {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: -60px;
+  width: min(400px, calc(100vw - 24px));
+  background: var(--sges-surface);
+  border: 1px solid var(--sges-border);
+  border-radius: var(--sges-radius-lg);
+  box-shadow: var(--sges-shadow-lg);
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+  transform-origin: top right;
+  visibility: hidden;
+  transition: opacity 0.18s ease-out, transform 0.18s ease-out, visibility 0.18s;
+  z-index: 1050;
+  overflow: hidden;
+}
+
+.sges-notif.ouvert .sges-notif-panneau { opacity: 1; transform: none; visibility: visible; }
+
+.sges-notif-entete {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--sges-border);
+}
+
+.sges-notif-entete .titre { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+
+.sges-notif-filtres {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  background: var(--sges-gray-100);
+  border-radius: var(--sges-radius-full);
+}
+
+.sges-notif-filtres button {
+  border: 0;
+  background: none;
+  padding: 4px 12px;
+  border-radius: var(--sges-radius-full);
+  font-family: var(--sges-font-family);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sges-text-secondary);
+  cursor: pointer;
+  transition: background-color var(--sges-transition), color var(--sges-transition);
+}
+
+.sges-notif-filtres button.actif {
+  background: var(--sges-surface);
+  color: var(--sges-text);
+  box-shadow: var(--sges-shadow-sm);
+}
+
+.sges-notif-liste { max-height: 380px; overflow-y: auto; }
+
+.sges-notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--sges-border);
+  transition: background-color var(--sges-transition);
+}
+
+.sges-notif-item:last-child { border-bottom: 0; }
+.sges-notif-item:hover { background: var(--sges-gray-50); }
+.sges-notif-item.non-lue { background: var(--sges-primary-soft); }
+.sges-notif-item.non-lue:hover { background: var(--sges-primary-soft-strong); }
+
+.sges-notif-item .icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--sges-radius-full);
+  background: var(--sges-gray-100);
+  color: var(--sges-text-secondary);
+  flex: none;
+  margin-top: 2px;
+}
+
+.sges-notif-item.non-lue .icone { background: var(--sges-primary-soft-strong); color: var(--sges-on-primary-soft); }
+
+.sges-notif-item .contenu { min-width: 0; }
+.sges-notif-item .titre { font-size: 13.5px; font-weight: 600; color: var(--sges-text); }
+.sges-notif-item .message { font-size: 12.5px; color: var(--sges-text-secondary); }
+.sges-notif-item .date { font-size: 11.5px; color: var(--sges-text-muted); margin-top: 3px; }
+
+.sges-notif-item .puce {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--sges-radius-full);
+  background: var(--sges-primary);
+  flex: none;
+  margin: 6px 0 0 auto;
+}
+
+.sges-notif-vide {
+  padding: 32px 18px;
+  text-align: center;
+  color: var(--sges-text-secondary);
+  font-size: 13.5px;
+}
+
+.sges-notif-vide svg {
+  width: 56px;
+  height: 56px;
+  padding: 16px;
+  border-radius: var(--sges-radius-full);
+  background: var(--sges-gray-100);
+  color: var(--sges-gray-500);
+  margin-bottom: 8px;
+}
+
+.sges-notif-vide p { margin: 0; }
+
+.sges-notif-pied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--sges-border);
+  background: var(--sges-gray-50);
+}
+
+.sges-notif-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 7px 10px;
+  border-radius: var(--sges-radius-sm);
+  font-family: var(--sges-font-family);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sges-primary);
+  cursor: pointer;
+  transition: background-color var(--sges-transition);
+}
+
+.sges-notif-action:hover { background: var(--sges-primary-soft); color: var(--sges-primary-hover); }
+
+.sges-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--sges-radius-full);
+  background: var(--sges-primary-soft-strong);
+  color: var(--sges-on-primary-soft);
+  font-size: 13px;
+  font-weight: 600;
+  flex: none;
+}
+
+.sges-user-meta { line-height: 1.3; }
+.sges-user-meta .nom { font-size: 13.5px; font-weight: 600; }
+.sges-user-meta .role { font-size: 12px; color: var(--sges-text-secondary); }
+
+.sges-burger {
+  display: none;
+  border: 0;
+  background: none;
+  padding: 8px;
+  border-radius: var(--sges-radius-sm);
+  color: var(--sges-text);
+}
+
+.sges-sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.35);
+  z-index: 1035;
+}
+
+/* Contenu : grille de 8px, espaces genereux (charte §2) */
+.sges-content {
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  padding: 32px;
+  animation: sges-apparition 0.2s ease-out;
+}
+
+/* Entree de page discrete (guide l'oeil, < 250 ms, charte §2) */
+@keyframes sges-apparition {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Conteneur historique des vues : neutralise (le padding vient de .sges-content) */
+.sges-content .container-sges { padding-inline: 0; }
+.sges-content .container-sges.py-4, .sges-content .container-sges.py-5 { padding-top: 0 !important; padding-bottom: 0 !important; }
+.container-sges { width: 100%; margin-inline: auto; padding-inline: 16px; }
+
+@media (max-width: 991.98px) {
+  .sges-sidebar { transform: translateX(-100%); box-shadow: var(--sges-shadow-lg); }
+  .sges-shell.sidebar-ouverte .sges-sidebar { transform: translateX(0); }
+  .sges-shell.sidebar-ouverte .sges-sidebar-overlay { display: block; }
+  .sges-main { margin-left: 0; }
+  .sges-burger { display: inline-flex; }
+  .sges-topbar { padding: 0 16px; height: 64px; }
+  .sges-content { padding: 16px; }
+  .sges-user-meta { display: none; }
+  h1, .h1 { font-size: 28px; }
+  h2, .h2 { font-size: 24px; }
+}
+
+/* ================= Boutons (charte §3 : 44px, coins 12px, sobres, legers) ================= */
+
+.sges-btn, .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: var(--sges-radius-full); /* boutons pilule (reference visuelle du 13/07/2026) */
+  font-family: var(--sges-font-family);
+  font-size: 14.5px;
+  font-weight: 600; /* texte semi-gras (charte §3) */
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--sges-transition), border-color var(--sges-transition),
+    color var(--sges-transition), box-shadow var(--sges-transition), transform var(--sges-transition);
+}
+
+.sges-btn-sm, .btn-sm { height: 36px; padding: 0 14px; font-size: 13.5px; }
+
+/* Hover : legere elevation ; presse : leger enfoncement (charte §2 - effets hover) */
+.sges-btn:hover, .btn:hover { transform: translateY(-1px); box-shadow: var(--sges-shadow-sm); }
+.sges-btn:active, .btn:active { transform: translateY(0) scale(0.98); box-shadow: none; }
+
+/* Bouton primaire : texte BLANC sur fond bleu (demande utilisateur). Le fond est un bleu du
+   logo plus profond (teinte 700) pour que le blanc reste lisible - le blanc sur le bleu clair
+   exact #3DB1E1 serait quasi invisible. Le fond s'assombrit encore au survol/press. */
+.sges-btn-primary, .btn-primary {
+  background: var(--sges-primary-700);
+  border-color: var(--sges-primary-700);
+  color: #fff;
+}
+.sges-btn-primary:hover, .btn-primary:hover {
+  background: var(--sges-primary-800) !important;
+  border-color: var(--sges-primary-800) !important;
+  color: #fff !important;
+}
+.sges-btn-primary:active, .btn-primary:active {
+  background: var(--sges-primary-900) !important;
+  border-color: var(--sges-primary-900) !important;
+  color: #fff !important;
+}
+
+.sges-btn-secondary, .btn-secondary, .btn-light {
+  background: var(--sges-surface);
+  border-color: var(--sges-border-strong);
+  color: var(--sges-text);
+}
+.sges-btn-secondary:hover, .btn-secondary:hover, .btn-secondary:active, .btn-light:hover {
+  background: var(--sges-gray-50) !important;
+  border-color: var(--sges-border-strong) !important;
+  color: var(--sges-text) !important;
+}
+
+.btn-success {
+  background: var(--sges-success);
+  border-color: var(--sges-success);
+  color: #0F172A;
+}
+.btn-success:hover, .btn-success:active {
+  background: var(--sges-success-hover) !important;
+  border-color: var(--sges-success-hover) !important;
+  color: #0F172A !important;
+}
+
+.sges-btn-danger, .btn-danger {
+  background: var(--sges-danger);
+  border-color: var(--sges-danger);
+  color: #fff;
+}
+.sges-btn-danger:hover, .btn-danger:hover, .btn-danger:active {
+  background: var(--sges-danger-hover) !important;
+  border-color: var(--sges-danger-hover) !important;
+  color: #fff !important;
+}
+
+.btn-warning {
+  background: var(--sges-warning-soft);
+  border-color: var(--sges-warning);
+  color: var(--sges-warning-text);
+}
+.btn-warning:hover, .btn-warning:active {
+  background: var(--sges-warning) !important;
+  border-color: var(--sges-warning) !important;
+  color: #fff !important;
+}
+
+/* Ghost : aucun fond, aucune bordure, fond tres leger au survol (charte §3) */
+.sges-btn-ghost {
+  background: none;
+  border-color: transparent;
+  color: var(--sges-text-secondary);
+}
+.sges-btn-ghost:hover { background: var(--sges-gray-100); color: var(--sges-text); box-shadow: none; transform: none; }
+
+/* Doux : fond gris tendre sans bordure (bouton "Reinitialiser" des filtres) */
+.sges-btn-doux {
+  background: var(--sges-gray-100);
+  border-color: transparent;
+  color: var(--sges-text-secondary);
+}
+.sges-btn-doux:hover { background: var(--sges-gray-200) !important; color: var(--sges-text) !important; box-shadow: none; }
+
+.sges-btn:focus-visible, .btn:focus-visible {
+  outline: none;
+  box-shadow: var(--sges-focus-ring);
+}
+
+.sges-btn:disabled, .btn:disabled, .btn.disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+  transform: none;
+}
+
+/* ================= Cartes (charte §3 : coins 18px, bordure tres legere, ombre legere) ================= */
+
+.sges-card, .card {
+  background: var(--sges-surface);
+  border: 1px solid var(--sges-border);
+  border-radius: var(--sges-radius-lg);
+  box-shadow: var(--sges-shadow-sm);
+  transition: box-shadow var(--sges-transition), border-radius var(--sges-transition);
+}
+
+/* Hover : ombre plus visible et coins plus arrondis (charte §2 - effets hover) */
+.sges-card:hover, .card:hover { box-shadow: var(--sges-shadow-md); border-radius: var(--sges-radius-xl); }
+
+.sges-card-header, .card-header {
+  padding: 18px 24px;
+  background: transparent;
+  border-bottom: 1px solid var(--sges-border);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--sges-text);
+}
+
+.sges-card-body, .card-body { padding: 24px; }
+
+/* ================= Cartes statistiques (reference visuelle 13/07/2026 : icone circulaire pastel, gros chiffre colore) ================= */
+
+.sges-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  background: var(--sges-surface);
+  border: 1px solid var(--sges-border);
+  border-radius: 20px;
+  box-shadow: var(--sges-shadow-sm);
+  height: 100%;
+  transition: box-shadow var(--sges-transition), transform var(--sges-transition), border-radius var(--sges-transition);
+  animation: sges-apparition 0.3s ease-out both;
+}
+
+/* Hover : elevation + coins plus arrondis (effet premium, tout le SGES) */
+.sges-stat:hover { box-shadow: var(--sges-shadow-md); transform: translateY(-2px); border-radius: 26px; }
+
+/* Apparition en cascade des 4 premieres cartes d'une rangee */
+.row > [class*="col-"]:nth-child(2) .sges-stat { animation-delay: 0.05s; }
+.row > [class*="col-"]:nth-child(3) .sges-stat { animation-delay: 0.1s; }
+.row > [class*="col-"]:nth-child(4) .sges-stat { animation-delay: 0.15s; }
+
+.sges-stat .haut {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sges-stat .chiffres { text-align: right; min-width: 0; }
+
+.sges-stat .libelle {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--sges-text);
+}
+
+.sges-stat .valeur {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--sges-primary);
+}
+
+.sges-stat .precision { font-size: 13px; color: var(--sges-text-secondary); }
+.sges-stat .note { font-size: 13px; font-weight: 500; }
+
+/* Icone dans un cercle pastel */
+.sges-stat-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--sges-radius-full);
+  background: var(--sges-primary-soft);
+  color: var(--sges-primary);
+  flex: none;
+}
+
+/* Variantes de couleur : le chiffre et le cercle s'accordent (chaque couleur a un sens) */
+.sges-stat.vert .valeur, .sges-stat.vert .note { color: var(--sges-success-text); }
+.sges-stat.vert .sges-stat-icone { background: var(--sges-success-soft); color: var(--sges-success); }
+.sges-stat.orange .valeur, .sges-stat.orange .note { color: var(--sges-warning-text); }
+.sges-stat.orange .sges-stat-icone { background: var(--sges-warning-soft); color: var(--sges-warning-text); }
+.sges-stat.violet .valeur, .sges-stat.violet .note { color: var(--sges-violet-text); }
+.sges-stat.violet .sges-stat-icone { background: var(--sges-violet-soft); color: var(--sges-violet-text); }
+.sges-stat.turquoise .valeur, .sges-stat.turquoise .note { color: var(--sges-turquoise-text); }
+.sges-stat.turquoise .sges-stat-icone { background: var(--sges-turquoise-soft); color: var(--sges-turquoise-text); }
+
+/* Anciennes variantes d'icone (encore utilisees hors cartes stats) */
+.sges-stat-icone.succes { background: var(--sges-success-soft); color: var(--sges-success); }
+.sges-stat-icone.attention { background: var(--sges-warning-soft); color: var(--sges-warning-text); }
+.sges-stat-icone.info { background: var(--sges-info-soft); color: var(--sges-info); }
+
+/* Barre de progression fine et arrondie */
+.sges-progression {
+  height: 6px;
+  border-radius: var(--sges-radius-full);
+  background: var(--sges-gray-100);
+  overflow: hidden;
+}
+
+.sges-progression .remplissage {
+  height: 100%;
+  border-radius: var(--sges-radius-full);
+  background: var(--sges-primary);
+  transition: width 0.6s ease-out;
+}
+
+.sges-progression .remplissage.vert { background: var(--sges-success); }
+.sges-progression .remplissage.orange { background: var(--sges-warning); }
+.sges-progression .remplissage.violet { background: var(--sges-violet); }
+.sges-progression .remplissage.turquoise { background: var(--sges-turquoise); }
+
+/* Mini graphique en barres (charte §3 - graphiques : minimaliste, fond transparent, peu de couleurs) */
+.sges-barres {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  height: 150px;
+  padding-top: 8px;
+}
+
+.sges-barre { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; }
+
+.sges-barre .colonne {
+  width: 100%;
+  max-width: 44px;
+  min-height: 3px;
+  border-radius: 6px 6px 0 0;
+  background: var(--sges-primary);
+  opacity: 0.85;
+  transition: opacity var(--sges-transition);
+}
+
+.sges-barre:hover .colonne { opacity: 1; }
+.sges-barre .jour { font-size: 12px; color: var(--sges-text-secondary); }
+.sges-barre .nombre { font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ================= Formulaires (charte §3 : 48px, coins 12px, fond blanc, bordure tres legere) ================= */
+
+.sges-label, .form-label, label {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sges-gray-700); /* labels toujours visibles (charte §3) */
+}
+
+.sges-input, .sges-select, .form-control, .form-select {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  background: var(--sges-surface);
+  border: 1px solid var(--sges-border);
+  border-radius: var(--sges-radius);
+  font-family: var(--sges-font-family);
+  font-size: 15px;
+  color: var(--sges-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); /* legere elevation des champs (charte §2) */
+  transition: border-color var(--sges-transition), box-shadow var(--sges-transition);
+}
+
+.form-control::placeholder, .sges-input::placeholder { color: var(--sges-text-muted); } /* gris clair, jamais noir */
+
+.sges-input:hover, .sges-select:hover, .form-control:hover, .form-select:hover {
+  border-color: var(--sges-border-strong);
+}
+
+/* Focus : contour bleu, animation douce (charte §3) */
+.sges-input:focus, .sges-select:focus, .form-control:focus, .form-select:focus {
+  outline: none;
+  border-color: var(--sges-primary);
+  box-shadow: var(--sges-focus-ring);
+}
+
+.form-control.is-invalid, .form-select.is-invalid,
+.sges-input.is-invalid, .sges-select.is-invalid { border-color: var(--sges-danger); }
+.form-control.is-invalid:focus, .form-select.is-invalid:focus,
+.sges-input.is-invalid:focus, .sges-select.is-invalid:focus { box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15); }
+.invalid-feedback { font-size: 13px; color: var(--sges-danger); }
+.sges-input.is-invalid ~ .invalid-feedback, .sges-select.is-invalid ~ .invalid-feedback { display: block; }
+
+.form-check-input { border-color: var(--sges-border-strong); width: 18px; height: 18px; }
+.form-check-input:checked { background-color: var(--sges-primary); border-color: var(--sges-primary); }
+.form-check-input:focus { border-color: var(--sges-primary); box-shadow: var(--sges-focus-ring); }
+.form-check-label { font-size: 14px; color: var(--sges-text); }
+
+.form-sges { max-width: 900px; }
+
+fieldset legend { font-size: 13px; font-weight: 600; color: var(--sges-text-secondary); }
+
+/* Recherche (charte §3 : pilule, icone a gauche, animation au focus) */
+.sges-recherche, .sges-input-recherche {
+  border-radius: var(--sges-radius-full) !important;
+  padding-left: 18px;
+}
+
+/* ================= Tableaux (charte §3 : lignes aerees 60px min, hover leger, actions au hover) ================= */
+
+/* Defilement horizontal automatique des que le tableau depasse la largeur disponible
+   (le menu de statut s'ouvre en position fixe cote JS, il n'est donc jamais rogne). */
+.table-responsive { border-radius: var(--sges-radius); overflow-x: auto; }
+
+.sges-table, .table {
+  width: 100%;
+  margin-bottom: 0;
+  font-size: 14.5px;
+  color: var(--sges-text);
+  border-color: var(--sges-border);
+  font-variant-numeric: tabular-nums;
+}
+
+.sges-table thead th, .table thead th {
+  padding: 13px 18px;
+  background: transparent;
+  border-bottom: 1px solid var(--sges-border);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sges-gray-500);
+  white-space: nowrap;
+}
+
+.sges-table tbody td, .table tbody td {
+  padding: 22px 18px; /* lignes aerees verticalement (22px), padding horizontal reduit (18px) pour laisser la table occuper toute la largeur */
+  border-bottom: 1px solid var(--sges-border);
+  vertical-align: middle;
+  /* Le contenu peut revenir a la ligne : la table tient TOUJOURS dans la largeur disponible et
+     affiche toutes ses colonnes (aucune n'est masquee/scrollee tant qu'il reste de la place, CLAUDE.md §7). */
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Cellules qui doivent rester sur une seule ligne (actions, badges de statut, valeurs numeriques). */
+.sges-table tbody td.text-end,
+.sges-table tbody td.sges-nowrap,
+.table tbody td.text-end { white-space: nowrap; overflow-wrap: normal; }
+.sges-table tbody td .sges-badge,
+.sges-table tbody td .sges-actions-ligne { white-space: nowrap; }
+
+/* Texte secondaire potentiellement long dans une cellule (ex. details d'un acte) : tronque
+   proprement au lieu de s'etaler, l'intitule complet restant accessible en infobulle (title). */
+.sges-table tbody td .sges-cellule-detail {
+  display: block;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sges-table tbody tr:last-child td, .table tbody tr:last-child td { border-bottom: 0; }
+
+.table-hover > tbody > tr:hover > * {
+  --bs-table-hover-bg: var(--sges-gray-50);
+  --bs-table-bg-state: var(--sges-gray-50);
+}
+
+/* Actions de ligne : discretes au repos, pleines au survol de la ligne (charte §3) */
+@media (min-width: 992px) {
+  .sges-table tbody .btn, .table tbody .btn,
+  .sges-table tbody .sges-btn, .table tbody .sges-btn { opacity: 0.45; }
+  .sges-table tbody tr:hover .btn, .table tbody tr:hover .btn,
+  .sges-table tbody tr:hover .sges-btn, .table tbody tr:hover .sges-btn,
+  .sges-table tbody tr:focus-within .btn, .table tbody tr:focus-within .btn,
+  .sges-table tbody tr:focus-within .sges-btn, .table tbody tr:focus-within .sges-btn { opacity: 1; }
+}
+
+/* Ligne selectionnee */
+.sges-table tbody tr.selectionnee td, .table tbody tr.selectionnee td {
+  background: var(--sges-primary-soft);
+  box-shadow: inset 2px 0 0 var(--sges-primary);
+}
+
+/* ================= Tableaux responsives (tablette / telephone) =================
+   Sous 992px (sidebar repliee = mode compact), chaque ligne devient une carte lisible :
+   l'en-tete est masque et chaque valeur est precedee de son intitule de colonne (recopie
+   en data-label par app.js). Aucun defilement horizontal (CLAUDE.md §7). Les couleurs
+   viennent des jetons du Design System, donc le mode sombre est gere automatiquement.
+   Les tableaux-grille (ex. agenda vue semaine) sont exclus via la classe `sges-no-stack`. */
+@media (max-width: 991.98px) {
+  .sges-table:not(.sges-no-stack) { font-size: 14px; }
+
+  .sges-table:not(.sges-no-stack) thead { display: none; }
+
+  .sges-table:not(.sges-no-stack) tbody,
+  .sges-table:not(.sges-no-stack) tbody tr { display: block; }
+
+  .sges-table:not(.sges-no-stack) tbody tr {
+    margin-bottom: 14px;
+    padding: 4px;
+    border: 1px solid var(--sges-border);
+    border-radius: var(--sges-radius-lg);
+    background: var(--sges-surface);
+    box-shadow: var(--sges-shadow-sm);
+  }
+  .sges-table:not(.sges-no-stack) tbody tr:last-child { margin-bottom: 0; }
+
+  .sges-table:not(.sges-no-stack) tbody td {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    text-align: right;
+    border-bottom: 1px solid var(--sges-border);
+    white-space: normal; /* en carte, la valeur peut revenir a la ligne pour ne pas deborder */
+  }
+  .sges-table:not(.sges-no-stack) tbody tr td:last-child { border-bottom: 0; }
+  /* En carte, le detail s'affiche en entier (pas de troncature ni de largeur bornee). */
+  .sges-table:not(.sges-no-stack) tbody td .sges-cellule-detail {
+    max-width: none; overflow: visible; white-space: normal; text-align: right;
+  }
+
+  /* Intitule de colonne devant chaque valeur ; l'auto-marge groupe la valeur a droite. */
+  .sges-table:not(.sges-no-stack) tbody td[data-label]::before {
+    content: attr(data-label);
+    margin-right: auto;
+    padding-right: 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--sges-gray-500);
+    text-align: left;
+  }
+
+  /* Colonne d'actions : boutons alignes a droite et toujours visibles (interface tactile). */
+  .sges-table:not(.sges-no-stack) tbody td.text-end { justify-content: flex-end; }
+  .sges-table:not(.sges-no-stack) tbody td .sges-actions-ligne { justify-content: flex-end; }
+
+  /* Etat vide (cellule fusionnee colspan) : pas de carte, contenu centre sur toute la largeur. */
+  .sges-table:not(.sges-no-stack) tbody tr.sges-ligne-pleine {
+    margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none;
+  }
+  .sges-table:not(.sges-no-stack) tbody tr.sges-ligne-pleine td {
+    display: block; text-align: center; border-bottom: 0;
+  }
+  .sges-table:not(.sges-no-stack) tbody tr.sges-ligne-pleine td::before { content: none; }
+}
+
+/* ================= Badges (charte §3 : coins 999px, chaque badge sa couleur) ================= */
+
+.sges-badge, .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--sges-radius-full);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.sges-badge::before, .badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: var(--sges-radius-full);
+  background: currentColor;
+  flex: none;
+}
+
+.sges-badge-success, .badge.text-bg-success { background: var(--sges-success-soft) !important; color: var(--sges-success-text) !important; }
+.sges-badge-warning, .badge.text-bg-warning { background: var(--sges-warning-soft) !important; color: var(--sges-warning-text) !important; }
+.sges-badge-danger, .badge.text-bg-danger { background: var(--sges-danger-soft) !important; color: var(--sges-danger-text) !important; }
+.sges-badge-info, .badge.text-bg-info { background: var(--sges-info-soft) !important; color: var(--sges-info-text) !important; }
+.sges-badge-neutral, .badge.text-bg-secondary, .badge.text-bg-light { background: var(--sges-gray-100) !important; color: var(--sges-gray-600) !important; }
+.badge.text-bg-dark { background: var(--sges-gray-200) !important; color: var(--sges-gray-700) !important; }
+/* Badge "info marque" : etiquettes non semantiques */
+.sges-badge-primary, .badge.text-bg-primary { background: var(--sges-primary-soft) !important; color: var(--sges-primary-700) !important; }
+
+/* Exception : pastille de compteur (notifications) reste pleine, sans point */
+.sges-nav-badge.badge, .sges-badge-compteur { background: var(--sges-danger) !important; color: #fff !important; border-radius: var(--sges-radius-full); }
+.sges-nav-badge.badge::before, .sges-badge-compteur::before, .sges-nav-badge::before { display: none; }
+
+/* ================= Alertes ================= */
+
+.sges-alert, .alert {
+  padding: 14px 18px;
+  border: 0;
+  border-radius: var(--sges-radius);
+  font-size: 14.5px;
+}
+
+.alert-danger, .sges-alert-danger { background: var(--sges-danger-soft); color: var(--sges-danger-text); }
+.alert-success, .sges-alert-success { background: var(--sges-success-soft); color: var(--sges-success-text); }
+.alert-warning, .sges-alert-warning { background: var(--sges-warning-soft); color: var(--sges-warning-text); }
+.alert-info, .sges-alert-info { background: var(--sges-info-soft); color: var(--sges-info-text); }
+
+/* ================= Modales (charte §3 : coins 24px, fade + slide, jamais enormes) ================= */
+
+.modal-content {
+  border: 1px solid var(--sges-border);
+  border-radius: var(--sges-radius-xl);
+  box-shadow: var(--sges-shadow-lg);
+}
+
+.modal.fade .modal-dialog { transform: translateY(12px); transition: transform 0.2s ease-out; }
+.modal.show .modal-dialog { transform: none; }
+
+.modal-header { border-bottom-color: var(--sges-border); padding: 20px 24px; }
+.modal-title { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.modal-body { padding: 24px; }
+.modal-footer { border-top-color: var(--sges-border); padding: 16px 24px; }
+.modal-backdrop.show { opacity: 0.35; }
+
+/* ================= Toasts (charte §3 : haut droit, discret) ================= */
+
+.toast { border-radius: var(--sges-radius-lg); border-color: var(--sges-border); box-shadow: var(--sges-shadow-lg); }
+.toast-container { top: 16px; right: 16px; }
+
+/* ================= Pagination (charte §3 : simple, numeros, page active claire) ================= */
+
+.sges-pagination, .pagination { gap: 6px; }
+
+.pagination .page-link {
+  min-width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  border: 1px solid var(--sges-border);
+  border-radius: 10px !important;
+  background: var(--sges-surface);
+  color: var(--sges-text);
+  font-size: 14px;
+  transition: background-color var(--sges-transition), color var(--sges-transition);
+}
+
+.pagination .page-link:hover { background: var(--sges-gray-50); }
+
+.pagination .page-item.active .page-link {
+  background: var(--sges-primary);
+  border-color: var(--sges-primary);
+  color: #0F172A;
+}
+
+.pagination .page-item.disabled .page-link { color: var(--sges-text-muted); background: var(--sges-surface); }
+
+/* ============ Combobox de recherche (liste filtrable en temps reel, sans dependance) ============ */
+
+.sges-combo { position: relative; }
+.sges-combo-liste {
+  position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; right: 0;
+  max-height: 260px; overflow-y: auto;
+  background: var(--sges-surface); border: 1px solid var(--sges-border);
+  border-radius: var(--sges-radius); box-shadow: var(--sges-shadow-md); padding: 4px;
+}
+.sges-combo-liste[hidden] { display: none; }
+.sges-combo-option {
+  padding: 8px 10px; border-radius: var(--sges-radius-sm); cursor: pointer;
+  font-size: 14px; color: var(--sges-text);
+}
+.sges-combo-option:hover, .sges-combo-option.actif { background: var(--sges-primary-50); color: var(--sges-primary-700); }
+.sges-combo-option[hidden] { display: none; }
+.sges-combo-vide { padding: 10px; font-size: 13px; color: var(--sges-text-muted); text-align: center; }
+
+/* ================= Onglets (charte §3 : indicateur actif, animation fluide) ================= */
+
+.sges-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--sges-border); }
+
+.sges-tabs a {
+  position: relative;
+  padding: 12px 2px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--sges-text-secondary);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color var(--sges-transition), border-color var(--sges-transition);
+}
+
+.sges-tabs a:hover { color: var(--sges-text); }
+.sges-tabs a.active { color: var(--sges-primary-700); border-bottom-color: var(--sges-primary); }
+
+/* ================= Etats vides et chargement (charte §3) ================= */
+
+.sges-vide {
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--sges-text-secondary);
+  font-size: 15px;
+}
+
+/* L'icone de l'etat vide flotte dans un grand cercle gris (reference visuelle 13/07/2026) */
+.sges-vide > svg:first-child {
+  width: 76px;
+  height: 76px;
+  padding: 22px;
+  border-radius: var(--sges-radius-full);
+  background: var(--sges-gray-100);
+  color: var(--sges-gray-500);
+  margin-bottom: 10px;
+}
+
+.sges-vide h4 { color: var(--sges-text); font-weight: 700; }
+
+/* Skeleton loaders : le contenu semble deja present (charte §3 - etats de chargement) */
+.sges-skeleton {
+  display: block;
+  border-radius: var(--sges-radius-sm);
+  background: linear-gradient(90deg, var(--sges-gray-100) 25%, var(--sges-gray-50) 50%, var(--sges-gray-100) 75%);
+  background-size: 200% 100%;
+  animation: sges-skeleton-brillance 1.4s ease-out infinite;
+  min-height: 14px;
+}
+
+@keyframes sges-skeleton-brillance {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* ================= Palette de commandes Ctrl+K (charte : navigation rapide, verre pour la recherche) ================= */
+
+.sges-palette {
+  position: fixed;
+  inset: 0;
+  z-index: 1070;
+  visibility: hidden;
+  transition: visibility 0.15s ease-out;
+}
+
+.sges-palette.ouverte { visibility: visible; }
+
+.sges-palette-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.30);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+
+.sges-palette.ouverte .sges-palette-overlay { opacity: 1; }
+
+.sges-palette-panneau {
+  position: relative;
+  width: min(580px, calc(100% - 32px));
+  margin: 12vh auto 0;
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  backdrop-filter: blur(20px) saturate(1.3);
+  border: 1px solid var(--sges-border);
+  border-radius: var(--sges-radius-lg);
+  box-shadow: var(--sges-shadow-lg);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-8px) scale(0.99);
+  transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+}
+
+.sges-palette.ouverte .sges-palette-panneau { opacity: 1; transform: none; }
+
+.sges-palette-recherche {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--sges-border);
+  color: var(--sges-text-muted);
+}
+
+.sges-palette-recherche input {
+  flex: 1;
+  border: 0;
+  background: none;
+  outline: none;
+  font-family: var(--sges-font-family);
+  font-size: 15.5px;
+  color: var(--sges-text);
+}
+
+.sges-palette-recherche input::placeholder { color: var(--sges-text-muted); }
+
+.sges-palette-liste { max-height: 46vh; overflow-y: auto; padding: 8px; }
+
+.sges-palette-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: var(--sges-radius-sm);
+  color: var(--sges-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.sges-palette-item svg { color: var(--sges-text-secondary); flex: none; }
+.sges-palette-item .libelle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sges-palette-item .libelle em { font-style: normal; font-weight: 600; color: var(--sges-primary-700); }
+.sges-palette-item .section { font-size: 11.5px; color: var(--sges-text-muted); }
+
+.sges-palette-item.selectionne {
+  background: var(--sges-primary-soft);
+  color: var(--sges-primary-700);
+}
+.sges-palette-item.selectionne svg { color: var(--sges-primary); }
+
+.sges-palette-vide { padding: 24px; text-align: center; color: var(--sges-text-secondary); font-size: 14px; }
+
+.sges-palette-pied {
+  display: flex;
+  gap: 18px;
+  padding: 10px 18px;
+  border-top: 1px solid var(--sges-border);
+  font-size: 12px;
+  color: var(--sges-text-secondary);
+  background: var(--sges-gray-50);
+}
+
+.sges-palette-pied span { display: inline-flex; align-items: center; gap: 5px; }
+
+/* ================= Drawer / panneau lateral (charte §3) ================= */
+
+.sges-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  visibility: hidden;
+  transition: visibility 0.25s ease-out;
+}
+
+.sges-drawer.ouvert { visibility: visible; }
+
+.sges-drawer-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.35);
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+  cursor: pointer;
+}
+
+.sges-drawer.ouvert .sges-drawer-overlay { opacity: 1; }
+
+.sges-drawer-panneau {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(520px, 100%);
+  display: flex;
+  flex-direction: column;
+  background: var(--sges-surface);
+  border-left: 1px solid var(--sges-border);
+  box-shadow: var(--sges-shadow-lg);
+  transform: translateX(100%);
+  transition: transform 0.25s ease-out;
+}
+
+.sges-drawer.ouvert .sges-drawer-panneau { transform: none; }
+
+.sges-drawer-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--sges-border);
+}
+
+.sges-drawer-entete h4 { margin: 0; font-size: 18px; }
+
+.sges-drawer-corps { flex: 1; overflow-y: auto; padding: 24px; }
+
+.sges-drawer-pied {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--sges-border);
+}
+
+/* ================= Cellule personne des tableaux (charte §3 : avatar + nom + infos secondaires) ================= */
+
+.sges-cellule-personne {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sges-cellule-personne .nom { font-size: 14.5px; font-weight: 600; color: var(--sges-text); }
+.sges-cellule-personne .secondaire { font-size: 12.5px; color: var(--sges-text-secondary); }
+
+.sges-avatar-table {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--sges-radius-full);
+  background: var(--sges-primary-soft-strong);
+  color: var(--sges-on-primary-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  flex: none;
+}
+
+/* ================= Page de connexion ================= */
+
+.sges-login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--sges-bg);
+}
+
+.sges-login-carte {
+  width: 100%;
+  max-width: 420px;
+  padding: 40px 36px;
+  background: var(--sges-surface);
+  border: 1px solid var(--sges-border);
+  border-radius: var(--sges-radius-xl);
+  box-shadow: var(--sges-shadow-md);
+}
+
+.sges-login-logo { display: flex; justify-content: center; margin-bottom: 18px; }
+.sges-login-logo .sges-logo { width: 72px; height: 72px; font-size: 32px; border-radius: 20px; }
+.sges-login-logo-img { max-height: 96px; max-width: 240px; width: auto; height: auto; object-fit: contain; }
+.sges-login-titre { text-align: center; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 4px; }
+.sges-login-soustitre { text-align: center; font-size: 13.5px; color: var(--sges-text-secondary); margin-bottom: 24px; }
+
+/* ================= En-tete de page (charte §2 : hierarchie visuelle forte) ================= */
+
+.sges-page-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.sges-page-entete h1 { margin-bottom: 0; font-size: 28px; }
+
+/* Titre accompagne d'une grande icone circulaire pastel (reference visuelle 13/07/2026) */
+.sges-entete-titre {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.sges-entete-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--sges-radius-full);
+  background: var(--sges-primary-soft);
+  color: var(--sges-primary);
+  flex: none;
+}
+
+.sges-entete-icone.vert { background: var(--sges-success-soft); color: var(--sges-success); }
+.sges-entete-icone.orange { background: var(--sges-warning-soft); color: var(--sges-warning-text); }
+.sges-entete-icone.violet { background: var(--sges-violet-soft); color: var(--sges-violet-text); }
+.sges-entete-icone.turquoise { background: var(--sges-turquoise-soft); color: var(--sges-turquoise-text); }
+.sges-entete-icone.rouge { background: var(--sges-danger-soft); color: var(--sges-danger); }
+.sges-entete-icone.info { background: var(--sges-info-soft); color: var(--sges-info); }
+
+/* Puce compteur (ex. "128 patients") posee dans les actions de l'en-tete */
+.sges-puce {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--sges-radius-full);
+  background: var(--sges-primary-soft);
+  color: var(--sges-on-primary-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Banniere de page (dashboard) : grande carte avec icone, titre, sous-titre et zone droite */
+.sges-banniere {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 26px 30px;
+  margin-bottom: 24px;
+  background: var(--sges-surface);
+  border: 1px solid var(--sges-border);
+  border-radius: 20px;
+  box-shadow: var(--sges-shadow-sm);
+}
+
+.sges-banniere .sges-entete-titre .sous-titre {
+  margin: 4px 0 0;
+  font-size: 14.5px;
+  color: var(--sges-text-secondary);
+}
+
+.sges-banniere-extra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: right;
+}
+
+.sges-banniere-extra .valeur {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--sges-warning-text);
+}
+
+.sges-banniere-extra .libelle { font-size: 12.5px; color: var(--sges-text-secondary); }
+
+/* ================= Carte de filtres (reference visuelle 13/07/2026 : champs labellises + bouton Filtrer) ================= */
+
+.sges-filtres { margin-bottom: 24px; }
+/* Filtres en temps reel (auto-appliques) : les boutons Filtrer / Reinitialiser sont masques des le
+   rendu (aucun flash), le filtrage se declenche automatiquement (cf. app.js). */
+form.sges-filtres button[type="submit"],
+form.sges-filtres button:not([type]),
+form.sges-filtres .sges-btn,
+form.sges-filtres .boutons { display: none !important; }
+
+.sges-filtres-corps {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 24px;
+}
+
+.sges-filtres-corps .champ { flex: 1 1 190px; min-width: 170px; }
+.sges-filtres-corps .champ-large { flex: 2 1 280px; min-width: 220px; }
+.sges-filtres-corps .boutons { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.sges-page-entete .sous-titre {
+  margin: 6px 0 0;
+  font-size: 14.5px;
+  color: var(--sges-text-secondary);
+  max-width: 720px;
+}
+
+.sges-page-entete .actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Lien de retour discret au-dessus du titre (pages de detail / formulaires) */
+.sges-lien-retour {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--sges-text-secondary);
+}
+
+.sges-lien-retour:hover { color: var(--sges-text); }
+.sges-lien-retour svg { transition: transform var(--sges-transition); }
+.sges-lien-retour:hover svg { transform: translateX(-2px); }
+
+/* ================= Toolbar de liste (recherche pilule + filtres inline, jamais de "carte de filtres") ================= */
+
+.sges-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.sges-toolbar-recherche {
+  position: relative;
+  flex: 1 1 240px;
+  max-width: 400px;
+  color: var(--sges-text-muted);
+}
+
+.sges-toolbar-recherche svg {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.sges-toolbar-recherche input {
+  width: 100%;
+  height: 42px;
+  min-height: 42px;
+  padding: 0 16px 0 40px;
+  background: var(--sges-surface);
+  border: 1px solid var(--sges-border);
+  border-radius: var(--sges-radius-full);
+  font-family: var(--sges-font-family);
+  font-size: 14px;
+  color: var(--sges-text);
+  transition: border-color var(--sges-transition), box-shadow var(--sges-transition);
+}
+
+.sges-toolbar-recherche input::placeholder { color: var(--sges-text-muted); }
+
+.sges-toolbar-recherche input:focus {
+  outline: none;
+  border-color: var(--sges-primary);
+  box-shadow: var(--sges-focus-ring);
+}
+
+/* Filtres compacts a soumission automatique (facon GitHub) */
+.sges-select-filtre {
+  height: 42px;
+  min-height: 42px !important;
+  width: auto;
+  padding: 0 36px 0 14px !important;
+  background-color: var(--sges-surface);
+  border: 1px solid var(--sges-border);
+  border-radius: 10px !important;
+  font-family: var(--sges-font-family);
+  font-size: 14px !important;
+  font-weight: 500;
+  color: var(--sges-text);
+  cursor: pointer;
+  transition: border-color var(--sges-transition), box-shadow var(--sges-transition);
+}
+
+.sges-select-filtre:hover { border-color: var(--sges-border-strong); }
+.sges-select-filtre:focus { outline: none; border-color: var(--sges-primary); box-shadow: var(--sges-focus-ring); }
+
+.sges-toolbar-reinit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--sges-text-secondary);
+  transition: background-color var(--sges-transition), color var(--sges-transition);
+}
+
+.sges-toolbar-reinit:hover { background: var(--sges-gray-100); color: var(--sges-text); }
+
+.sges-toolbar-compte {
+  margin-left: auto;
+  font-size: 13.5px;
+  color: var(--sges-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ================= Boutons icone (actions de ligne, charte §3 : icones Lucide, actions au hover) ================= */
+
+.sges-btn-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 10px;
+  color: var(--sges-text-secondary);
+  cursor: pointer;
+  transition: background-color var(--sges-transition), color var(--sges-transition);
+}
+
+.sges-btn-icone:hover { background: var(--sges-gray-100); color: var(--sges-text); }
+.sges-btn-icone.primaire:hover { background: var(--sges-primary-soft); color: var(--sges-primary-700); }
+.sges-btn-icone.danger:hover { background: var(--sges-danger-soft); color: var(--sges-danger-text); }
+.sges-btn-icone:focus-visible { outline: none; box-shadow: var(--sges-focus-ring); }
+
+.sges-actions-ligne {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+@media (min-width: 992px) {
+  .sges-table tbody .sges-btn-icone, .table tbody .sges-btn-icone { opacity: 0.45; }
+  .sges-table tbody tr:hover .sges-btn-icone, .table tbody tr:hover .sges-btn-icone,
+  .sges-table tbody tr:focus-within .sges-btn-icone, .table tbody tr:focus-within .sges-btn-icone { opacity: 1; }
+}
+
+/* ================= Fiche de detail (grille libelle / valeur, facon Stripe) ================= */
+
+.sges-fiche {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 20px 24px;
+}
+
+/* Carte patient + contacts d'urgence cote a cote (dossier patient) : deux colonnes quand la place
+   le permet, empilees sur petit ecran ; une carte seule occupe toute la largeur (auto-fit). */
+.sges-cartes-cote {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.sges-fiche .libelle {
+  margin-bottom: 3px;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sges-text-muted);
+}
+
+.sges-fiche .valeur {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--sges-text);
+  overflow-wrap: anywhere;
+}
+
+.sges-fiche .valeur.vide { color: var(--sges-text-muted); font-weight: 400; }
+
+/* Compatibilite : les anciens blocs libelle/valeur des fiches heritent du style premium */
+.sges-card-body .row > [class*="col-"] > .text-secondary.text-small:first-child {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sges-text-muted) !important;
+  margin-bottom: 3px;
+}
+
+.sges-card-body .row > [class*="col-"] > .text-secondary.text-small:first-child + div {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* En-tete de fiche : grand avatar + identite + meta + badges */
+.sges-entete-fiche {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.sges-avatar-grand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--sges-primary-soft-strong);
+  color: var(--sges-on-primary-soft);
+  font-size: 20px;
+  font-weight: 600;
+  flex: none;
+}
+
+.sges-entete-fiche h1 { font-size: 28px; margin: 0; letter-spacing: -0.02em; }
+
+.sges-entete-fiche .meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: var(--sges-text-secondary);
+}
+
+.sges-entete-fiche .meta .point {
+  width: 3px;
+  height: 3px;
+  border-radius: var(--sges-radius-full);
+  background: var(--sges-gray-300);
+}
+
+/* Tuiles de navigation d'un dossier (sections du dossier patient) */
+.sges-tuiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.sges-tuile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--sges-surface);
+  border: 1px solid var(--sges-border);
+  border-radius: var(--sges-radius);
+  color: var(--sges-text);
+  font-size: 14px;
+  font-weight: 500;
+  transition: border-color var(--sges-transition), box-shadow var(--sges-transition),
+    transform var(--sges-transition), border-radius var(--sges-transition);
+}
+
+.sges-tuile:hover {
+  color: var(--sges-text);
+  border-color: var(--sges-primary-300);
+  box-shadow: var(--sges-shadow-sm);
+  transform: translateY(-1px);
+  border-radius: var(--sges-radius-lg);
+}
+
+.sges-tuile .icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--sges-primary-soft);
+  color: var(--sges-primary);
+  flex: none;
+}
+
+.sges-tuile .chevron { margin-left: auto; color: var(--sges-text-muted); transition: transform var(--sges-transition); }
+.sges-tuile:hover .chevron { transform: translateX(2px); }
+
+/* ================= Formulaires : pied d'actions et aides ================= */
+
+.sges-form-pied {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.sges-aide {
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: var(--sges-text-muted);
+}
+
+.card-footer {
+  background: transparent;
+  border-top: 1px solid var(--sges-border);
+  padding: 16px 24px;
+  border-radius: 0 0 var(--sges-radius-lg) var(--sges-radius-lg);
+}
+
+/* ================= Listes d'elements (activite, notifications) ================= */
+
+.sges-liste-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--sges-border);
+  transition: background-color var(--sges-transition);
+}
+
+.sges-liste-item:hover { background: var(--sges-gray-50); }
+.sges-liste-item:last-child { border-bottom: 0; border-radius: 0 0 var(--sges-radius-lg) var(--sges-radius-lg); }
+
+.sges-liste-item .titre { font-size: 14.5px; font-weight: 600; color: var(--sges-text); }
+.sges-liste-item .description { font-size: 13.5px; color: var(--sges-text-secondary); }
+.sges-liste-item .date { margin-left: auto; font-size: 12.5px; color: var(--sges-text-muted); white-space: nowrap; }
+
+/* ================= Timeline medicale (chronologie verticale) ================= */
+
+.sges-timeline { position: relative; padding-left: 24px; }
+
+.sges-timeline::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--sges-gray-200);
+}
+
+.sges-timeline-jour {
+  position: relative;
+  margin: 20px 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sges-text-muted);
+}
+
+.sges-timeline > .sges-timeline-jour:first-child { margin-top: 0; }
+
+.sges-timeline-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 7px 0;
+  font-size: 14.5px;
+}
+
+.sges-timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: var(--sges-radius-full);
+  background: var(--sges-primary);
+  box-shadow: 0 0 0 3px var(--sges-primary-soft);
+}
+
+/* ================= Menu deroulant generique (changement de statut, actions de ligne) ================= */
+
+.sges-dropdown { position: relative; display: inline-block; }
+
+/* Badge cliquable : meme apparence qu'un badge, avec chevron, ouvre le menu */
+.sges-badge-bouton {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px 4px 12px;
+  border: 0;
+  border-radius: var(--sges-radius-full);
+  font-family: var(--sges-font-family);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  cursor: pointer;
+  background: var(--sges-gray-100);
+  color: var(--sges-gray-600);
+  transition: filter var(--sges-transition), box-shadow var(--sges-transition);
+}
+
+.sges-badge-bouton svg { opacity: 0.7; transition: transform var(--sges-transition); }
+.sges-badge-bouton:hover { filter: brightness(0.96); box-shadow: var(--sges-shadow-sm); }
+.sges-dropdown.ouvert .sges-badge-bouton svg { transform: rotate(180deg); }
+
+.sges-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 200px;
+  padding: 6px;
+  background: var(--sges-surface);
+  border: 1px solid var(--sges-border);
+  border-radius: var(--sges-radius);
+  box-shadow: var(--sges-shadow-lg);
+  opacity: 0;
+  transform: translateY(-6px);
+  visibility: hidden;
+  transition: opacity 0.15s ease-out, transform 0.15s ease-out, visibility 0.15s;
+  z-index: 1045;
+}
+
+.sges-dropdown.ouvert .sges-dropdown-menu { opacity: 1; transform: none; visibility: visible; }
+
+.sges-dropdown-entete {
+  display: block;
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sges-text-muted);
+}
+
+.sges-dropdown-menu form { margin: 0; }
+
+.sges-dropdown-menu > button,
+.sges-dropdown-menu form button,
+.sges-dropdown-menu > a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  background: none;
+  border-radius: var(--sges-radius-sm);
+  font-family: var(--sges-font-family);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--sges-text);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color var(--sges-transition), color var(--sges-transition);
+}
+
+.sges-dropdown-menu > button:hover,
+.sges-dropdown-menu form button:hover,
+.sges-dropdown-menu > a:hover { background: var(--sges-gray-50); }
+.sges-dropdown-menu svg { color: var(--sges-text-secondary); flex: none; }
+.sges-dropdown-menu .danger { color: var(--sges-danger); }
+.sges-dropdown-menu .danger:hover { background: var(--sges-danger-soft); color: var(--sges-danger-text); }
+.sges-dropdown-menu .danger svg { color: currentColor; }
+
+/* ================= Badges de triage (urgences, chapitre 3.9-C : 5 niveaux) ================= */
+
+.sges-triage-1 { background: var(--sges-danger) !important; color: #fff !important; }
+.sges-triage-1::before { background: #fff !important; }
+.sges-triage-2 { background: var(--sges-danger-soft) !important; color: var(--sges-danger-text) !important; }
+.sges-triage-3 { background: var(--sges-warning-soft) !important; color: var(--sges-warning-text) !important; }
+.sges-triage-4 { background: var(--sges-success-soft) !important; color: var(--sges-success-text) !important; }
+.sges-triage-5 { background: var(--sges-gray-100) !important; color: var(--sges-gray-600) !important; }
+
+/* Choix du niveau de triage : grandes options radio colorees */
+.sges-choix-triage { display: flex; flex-direction: column; gap: 8px; }
+
+.sges-choix-triage label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--sges-border);
+  border-radius: var(--sges-radius);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 0;
+  color: var(--sges-text);
+  transition: border-color var(--sges-transition), background-color var(--sges-transition);
+}
+
+.sges-choix-triage label:hover { border-color: var(--sges-border-strong); background: var(--sges-gray-50); }
+.sges-choix-triage input { accent-color: var(--sges-primary); width: 16px; height: 16px; }
+.sges-choix-triage label:has(input:checked) { border-color: var(--sges-primary); background: var(--sges-primary-soft); }
+
+/* ================= Grille des lits (hospitalisations, chapitre 3.9-B) ================= */
+
+.sges-lits-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.sges-chambre-carte {
+  background: var(--sges-surface);
+  border: 1px solid var(--sges-border);
+  border-radius: var(--sges-radius);
+  padding: 14px 16px;
+}
+
+.sges-chambre-carte .entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.sges-chambre-carte .entete .type { font-size: 11.5px; font-weight: 500; color: var(--sges-text-muted); }
+
+.sges-lit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.sges-lit:last-child { margin-bottom: 0; }
+.sges-lit .point { width: 8px; height: 8px; border-radius: var(--sges-radius-full); flex: none; }
+.sges-lit .occupant { color: var(--sges-text-secondary); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sges-lit form { margin-left: auto; display: flex; gap: 4px; align-items: center; }
+.sges-lit select {
+  height: 26px;
+  border: 1px solid var(--sges-border);
+  border-radius: 8px;
+  background: var(--sges-surface);
+  font-family: var(--sges-font-family);
+  font-size: 11.5px;
+  color: var(--sges-text);
+}
+
+.sges-lit.disponible { background: var(--sges-success-soft); color: var(--sges-success-text); }
+.sges-lit.disponible .point { background: var(--sges-success); }
+.sges-lit.reserve { background: var(--sges-violet-soft); color: var(--sges-violet-text); }
+.sges-lit.reserve .point { background: var(--sges-violet); }
+.sges-lit.occupe { background: var(--sges-primary-soft); color: var(--sges-on-primary-soft); }
+.sges-lit.occupe .point { background: var(--sges-primary); }
+.sges-lit.nettoyage { background: var(--sges-warning-soft); color: var(--sges-warning-text); }
+.sges-lit.nettoyage .point { background: var(--sges-warning); }
+.sges-lit.hors_service { background: var(--sges-gray-100); color: var(--sges-text-muted); }
+.sges-lit.hors_service .point { background: var(--sges-gray-400); }
+/* Chambre en nettoyage / hors service (etat porte par la chambre depuis le 22/07/2026). */
+.sges-chambre-carte.chambre-nettoyage { border-color: var(--sges-warning); }
+.sges-chambre-carte.chambre-hors_service { opacity: .72; }
+
+/* ================= Pages d'erreur (etat vide soigne, charte §3) ================= */
+
+.sges-erreur {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.sges-erreur-code {
+  font-size: 84px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  background: var(--sges-gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+
+.sges-erreur-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: var(--sges-danger-soft);
+  color: var(--sges-danger);
+  margin-bottom: 20px;
+}
+
+.sges-erreur h1 { font-size: 24px; margin-bottom: 8px; }
+.sges-erreur p { color: var(--sges-text-secondary); max-width: 440px; margin: 0 auto 24px; }
+
+/* ================= Divers ================= */
+
+.min-w-0 { min-width: 0; }
+
+.navbar-sges { background: var(--sges-surface); border-bottom: 1px solid var(--sges-border); }
+
+/* ================= Mode sombre : composants a fond code en dur ================= */
+
+.sges-table, .table { --bs-table-bg: transparent; --bs-table-color: var(--sges-text); }
+
+:root[data-theme="dark"] .modal-content {
+  background: var(--sges-surface);
+  color: var(--sges-text);
+}
+
+:root[data-theme="dark"] .btn-close { filter: invert(1) grayscale(100%) brightness(180%); }
+
+:root[data-theme="dark"] .toast {
+  background: var(--sges-surface);
+  color: var(--sges-text);
+}
+
+:root[data-theme="dark"] .sges-palette-panneau {
+  background: rgba(21, 28, 44, 0.92);
+}
+
+:root[data-theme="dark"] .form-check-input {
+  background-color: var(--sges-surface);
+  border-color: var(--sges-border-strong);
+}
+
+:root[data-theme="dark"] .form-check-input:checked {
+  background-color: var(--sges-primary);
+  border-color: var(--sges-primary);
+}
+
+/* Bascule de theme : croisement doux des deux icones */
+#sges-theme-toggle svg { position: absolute; transition: opacity 0.2s ease-out, transform 0.2s ease-out; }
+#sges-theme-toggle .icone-lune { opacity: 1; }
+#sges-theme-toggle .icone-soleil { opacity: 0; transform: rotate(-60deg) scale(0.6); }
+:root[data-theme="dark"] #sges-theme-toggle .icone-lune { opacity: 0; transform: rotate(60deg) scale(0.6); }
+:root[data-theme="dark"] #sges-theme-toggle .icone-soleil { opacity: 1; transform: none; }
+
+@media print {
+  .sges-sidebar, .sges-topbar, .sges-burger, .btn, .sges-btn { display: none !important; }
+  .sges-main { margin-left: 0; }
+  body { background: #fff; }
+}

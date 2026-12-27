@@ -1,0 +1,7 @@
+/public/assets/uploads/*
+!/public/assets/uploads/.gitkeep
+/node_modules/
+.DS_Store
+Thumbs.db
+/.idea/
+/.vscode/

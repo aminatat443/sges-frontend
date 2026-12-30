@@ -7,7 +7,7 @@
  *   "mode deconnecte HTTP 503 si SENUM SA coupe".
  * N'altere PAS l'identite visuelle : ne fait que du reseau/cache, aucun style.
  */
-const CACHE = 'sges-novacare-v4';
+const CACHE = 'sges-novacare-v5';
 const BASE = new URL('.', self.location.href).pathname.replace(/\/$/, '');
 const ASSETS = [
   BASE + '/',

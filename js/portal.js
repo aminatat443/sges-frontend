@@ -70,53 +70,6 @@
     });
   }
 
-  function renderLogin(message) {
-    root.innerHTML = `
-      <main class="portal-auth-page">
-        <section class="sges-card portal-auth-card" aria-labelledby="login-title">
-          <div class="portal-brand">
-            <img src="images/logo.svg" alt="">
-            <span>SGES<small>Systeme de gestion des etablissements de sante</small></span>
-          </div>
-          <h1 id="login-title">Connexion professionnelle</h1>
-          <p>Connectez-vous avec votre compte du personnel.</p>
-          <div class="portal-message" role="status" aria-live="polite">
-            ${message ? `<div class="sges-alert sges-alert-danger">${escapeHtml(message)}</div>` : ''}
-          </div>
-          <form class="portal-form" id="login-form">
-            <div class="portal-field">
-              <label class="sges-label" for="login-email">Adresse e-mail</label>
-              <input class="sges-input" id="login-email" name="email" type="email" autocomplete="username" required>
-            </div>
-            <div class="portal-field">
-              <label class="sges-label" for="login-password">Mot de passe</label>
-              <input class="sges-input" id="login-password" name="password" type="password" autocomplete="current-password" required>
-            </div>
-            <button class="sges-btn sges-btn-primary" type="submit">Se connecter</button>
-          </form>
-        </section>
-      </main>`;
-
-    const form = root.querySelector('#login-form');
-    form.addEventListener('submit', async function (event) {
-      event.preventDefault();
-      const button = form.querySelector('button[type="submit"]');
-      const email = form.elements.email.value.trim();
-      const password = form.elements.password.value;
-      button.disabled = true;
-      button.textContent = 'Connexion...';
-
-      try {
-        await window.SgesApi.post('/api/v1/auth/login', { email: email, password: password });
-        await loadProfile();
-      } catch (error) {
-        renderLogin(error.message || 'Connexion impossible.');
-        const emailField = root.querySelector('#login-email');
-        if (emailField) emailField.value = email;
-      }
-    });
-  }
-
   function renderShell() {
     const allowedResources = Object.keys(resources).filter(function (resource) {
       return hasPermission(resource, 'view');
@@ -284,7 +237,7 @@
       sessionStorage.removeItem('sges_csrf_token');
       state.user = null;
       state.permissions = [];
-      renderLogin('');
+      window.location.replace('./');
     } catch (error) {
       button.disabled = false;
       const main = root.querySelector('#portal-main');
@@ -302,11 +255,11 @@
     sessionStorage.removeItem('sges_csrf_token');
     state.user = null;
     state.permissions = [];
-    renderLogin('Votre session a expire. Veuillez vous reconnecter.');
+    window.location.replace('./#connexion');
   });
 
   root.innerHTML = '<main class="portal-auth-page"><p role="status">Chargement de votre session...</p></main>';
-  window.SgesApi.get('/api/v1/auth/csrf').then(loadProfile).catch(function (error) {
-    renderLogin(error.status === 401 ? '' : error.message);
+  window.SgesApi.get('/api/v1/auth/csrf').then(loadProfile).catch(function () {
+    window.location.replace('./#connexion');
   });
 })();

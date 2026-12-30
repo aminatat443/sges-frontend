@@ -20,12 +20,24 @@ session_set_cookie_params([
 session_start();
 
 $scriptDir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
-// Le front controller vit dans frontend/public, mais les URLs historiques
-// restent exposees depuis la racine du site (/SGESS/).
-$basePath = (string) preg_replace('#/frontend/public$#i', '', $scriptDir);
+$uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/';
+// Canonicaliser les anciens liens /frontend/public/... vers les routes publiques /frontend/....
+if (preg_match('#^(.*?/frontend)/public(?=/|$)(.*)$#i', $uri, $ancienChemin) === 1) {
+    $suffix = $ancienChemin[2] !== '' && strcasecmp($ancienChemin[2], '/index.php') !== 0
+        ? $ancienChemin[2]
+        : '/';
+    $query = http_build_query($_GET);
+    $destination = $ancienChemin[1] . $suffix . ($query !== '' ? '?' . $query : '');
+    header('Location: ' . $destination, true, 302);
+    exit;
+}
+$basePath = preg_match('#^(.*?/frontend)(?:/|$)#i', $uri, $frontendPath) === 1
+    ? $frontendPath[1]
+    : ((str_ends_with(strtolower($scriptDir), '/frontend/public'))
+        ? (string) preg_replace('#/frontend/public$#i', '', $scriptDir)
+        : $scriptDir);
 define('BASE_PATH', $basePath);
 
-$uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/';
 // Comparaison insensible a la casse : sous Windows/XAMPP l'URL peut etre
 // saisie en minuscules (/sgess/...) alors que SCRIPT_NAME reflete /SGESS/.
 if ($basePath !== '' && strncasecmp($uri, $basePath, strlen($basePath)) === 0) {

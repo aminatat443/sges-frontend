@@ -1127,6 +1127,22 @@ fieldset legend { font-size: 13px; font-weight: 600; color: var(--sges-text-seco
   font-variant-numeric: tabular-nums;
 }
 
+/* Le cockpit des urgences a 7 colonnes: conserver une largeur minimale lisible
+   plutot que de couper les noms et les libelles caractere par caractere. */
+#tableau-urgence {
+  min-width: 1220px;
+  table-layout: fixed;
+}
+#tableau-urgence th:nth-child(1), #tableau-urgence td:nth-child(1) { width: 190px; }
+#tableau-urgence th:nth-child(2), #tableau-urgence td:nth-child(2) { width: 180px; }
+#tableau-urgence th:nth-child(3), #tableau-urgence td:nth-child(3) { width: 155px; }
+#tableau-urgence th:nth-child(4), #tableau-urgence td:nth-child(4) { width: 160px; }
+#tableau-urgence th:nth-child(5), #tableau-urgence td:nth-child(5) { width: 145px; }
+#tableau-urgence th:nth-child(6), #tableau-urgence td:nth-child(6) { width: 170px; }
+#tableau-urgence th:nth-child(7), #tableau-urgence td:nth-child(7) { width: 220px; }
+#tableau-urgence tbody td { overflow-wrap: normal; }
+#tableau-urgence .sges-cellule-personne > div { min-width: 0; }
+
 .sges-table thead th, .table thead th {
   padding: 13px 18px;
   background: transparent;
@@ -1197,6 +1213,10 @@ fieldset legend { font-size: 13px; font-weight: 600; color: var(--sges-text-seco
    Les tableaux-grille (ex. agenda vue semaine) sont exclus via la classe `sges-no-stack`. */
 @media (max-width: 991.98px) {
   .sges-table:not(.sges-no-stack) { font-size: 14px; }
+
+  #tableau-urgence { min-width: 0; table-layout: auto; }
+  #tableau-urgence th:nth-child(n), #tableau-urgence td:nth-child(n) { width: auto; }
+  #tableau-urgence tbody td { overflow-wrap: anywhere; }
 
   .sges-table:not(.sges-no-stack) thead { display: none; }
 

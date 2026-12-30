@@ -13,6 +13,19 @@
   padding: 36px;
 }
 
+.portal-home-link {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: var(--sges-primary-dark);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.portal-home-link:hover {
+  text-decoration: underline;
+}
+
 .portal-brand {
   display: flex;
   align-items: center;

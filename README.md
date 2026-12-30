@@ -4,7 +4,9 @@ Frontend HTML5, CSS3, JavaScript vanilla et Bootstrap restreint. Il ne contient 
 
 ## Configuration
 
-Servir ce dossier en HTTPS. Configurer `SGES_PATIENT_PORTAL_URL` avec l'URL publique de base du portail PHP historique (sans slash final) et `SGES_API_URL` avec l'URL de l'API si les ecrans API sont utilises, avant le chargement de `assets-config.js`. En local, les URLs sont detectees automatiquement si le site est servi sous un chemin contenant `/frontend/`.
+Servir ce dossier en HTTPS. Sur Netlify, ajouter la variable d'environnement de build `SGES_PATIENT_PORTAL_URL` avec l'URL publique HTTPS du portail PHP historique (y compris son chemin `/frontend` s'il existe, sans slash final, parametre ni fragment). Le fichier `netlify.toml` lance `netlify-build.mjs`, qui injecte cette URL dans `portal-config.js` et arrete le build si l'adresse manque ou est invalide. Publier le dossier `dist` configure par le fichier Netlify.
+
+Pour les ecrans API, configurer separement `SGES_API_URL` avant le chargement de `assets-config.js`. En local, les URLs sont detectees automatiquement si le site est servi sous un chemin contenant `/frontend/`.
 
 Les URL publiques du portail utilisent `/frontend/...`; `/frontend/public/` reste uniquement le dossier physique du front controller et redirige les anciens liens vers l'URL propre. Le `.htaccess` de ce dossier route les pages MVC et sert les assets PHP sous `/frontend/assets/...`.
 

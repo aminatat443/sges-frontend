@@ -1,0 +1,6 @@
+[build]
+  command = "node netlify-build.mjs"
+  publish = "dist"
+
+[build.environment]
+  SGES_PATIENT_PORTAL_URL = "https://sges-backend-bkqp.onrender.com/frontend"

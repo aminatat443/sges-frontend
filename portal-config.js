@@ -1,0 +1,1 @@
+window.SGES_PATIENT_PORTAL_URL = window.SGES_PATIENT_PORTAL_URL || '';

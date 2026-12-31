@@ -4,21 +4,21 @@ Frontend HTML5, CSS3, JavaScript vanilla et Bootstrap restreint. Il ne contient 
 
 ## Configuration
 
-Servir ce dossier en HTTPS. Le fichier `netlify.toml` publie `dist` et configure un proxy transparent: `/` et `/frontend/...` sont relayes au portail PHP sur Render, tandis que `/api/...` est relaye a l'API. Le navigateur conserve l'adresse Netlify; aucune URL Render n'est chargee comme destination de navigation.
+Servir ce dossier en HTTPS. Le fichier `netlify.toml` publie `dist`; il ne contient aucune regle proxy ni redirection vers Render.
 
-`assets-config.js` utilise l'origine courante comme base API par defaut: les requetes restent sur le domaine Netlify et sont relayees au backend. `SGES_API_URL` ne doit etre defini que pour un deploiement direct cross-origin. En local, l'URL de l'API est detectee automatiquement si le site est servi sous un chemin contenant `/frontend/`.
+Dans Netlify, definir `SGES_API_URL=https://sges-backend-bkqp.onrender.com` (origine HTTPS seule, sans `/api`). Le build valide cette URL et genere `api-config.js`; `assets-config.js` la fournit a `SgesApi`. Les appels ajoutent `/api/v1/...` et sont envoyes directement du navigateur a Render. Aucun secret backend n'est injecte. En local, l'API est detectee automatiquement si le frontend est servi sous un chemin contenant `/frontend/`.
 
-Les URL publiques du portail utilisent `/frontend/...`; `/frontend/public/` reste uniquement le dossier physique du front controller. Netlify sert les assets statiques depuis `/assets/` et reecrit les anciens chemins `/frontend/assets/...` vers ces fichiers.
+Les CSS, JavaScript, images et autres assets restent servis depuis Netlify.
 
-L'accueil original, son diaporama et sa modale de connexion sont conserves par le proxy. Netlify ajoute `portal=1` a l'appel serveur vers la racine PHP; le navigateur ne change pas d'adresse. Configurer `FRONTEND_URL` cote backend avec l'origine Netlify pour les retours apres connexion.
+Dans Render, definir `CORS_ALLOWED_ORIGINS=https://novacare-s.netlify.app`, `APP_ENV=production` et `COOKIE_SAMESITE=None`. Le backend repond uniquement a l'origine autorisee, aux preflights OPTIONS et aux credentials necessaires; les cookies restent HttpOnly et Secure. Les navigateurs bloquant les cookies tiers peuvent empecher la session cross-site.
 
-Configurer l'origine exacte Netlify dans `CORS_ALLOWED_ORIGINS` et `SGES_FRONTEND_STATIC_URL` cote Render. Aucune variable Netlify `SGES_PATIENT_PORTAL_URL` n'est requise.
+Le backend REST actuel couvre l'authentification du personnel et les etablissements, utilisateurs et patients. Le portail historique (accueil, comptes patients, Google, rendez-vous et paiements) reste en PHP MVC et n'est pas disponible sur le frontend statique tant que sa migration vers API n'est pas realisee.
 
 ## Etat de migration
 
-`index.html` est un secours en cas d'indisponibilite du proxy. L'accueil public CHU Novacare est servi sur la meme origine par le portail PHP historique, avec ses images et sa modale unifiee. `connexion.html` utilise les appels API via le proxy. Le frontend contient aussi les listes paginees d'etablissements, utilisateurs et patients; les autres ecrans MVC restent a migrer.
+`index.html` est la page statique servie a la racine Netlify. `connexion.html` et les ecrans API charges utilisent l'origine backend configuree directement; seuls les modules effectivement exposes par REST sont disponibles.
 
 ## Demarrage
 
-Servir ce dossier depuis un serveur statique HTTPS avec les regles de proxy Netlify actives. Le portail PHP historique et l'API sont relayes en arriere-plan; les ecrans API utilisent `SgesApi`.
+Servir ce dossier depuis un serveur statique HTTPS. Configurer `SGES_API_URL` pour le build Netlify; les ecrans API utilisent `SgesApi` pour appeler directement le backend.
 # sges-frontend

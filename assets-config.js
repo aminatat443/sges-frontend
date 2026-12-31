@@ -10,6 +10,6 @@
     : '';
 
   window.SGES_CONFIG = {
-    API_URL: window.SGES_API_URL || localApiUrl || window.location.origin
+    API_URL: window.SGES_API_URL || localApiUrl
   };
 })();

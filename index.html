@@ -4,19 +4,176 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#3DB1E1">
-  <title>CHU Novacare</title>
+  <meta name="description" content="CHU Novacare : services et informations pratiques de l'hopital universitaire a Dakar.">
+  <title>CHU Novacare - Dakar</title>
   <link rel="icon" href="images/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="preload" as="image" href="images/img_1.jpg" fetchpriority="high">
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/app.css">
-  <script src="api-config.js" defer></script>
-  <script src="assets-config.js" defer></script>
+  <link rel="stylesheet" href="css/portail.css">
+  <script>
+    try {
+      if (localStorage.getItem('sges-theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (error) {}
+  </script>
+  <script src="js/public.js" defer></script>
 </head>
 <body>
-  <main class="sges-page-container" style="min-height:100vh;display:grid;place-items:center;padding:24px;" aria-busy="true">
-    <section style="width:min(520px,100%);text-align:center;">
-      <img src="images/logo.svg" alt="" width="64" height="64">
-      <p>Le portail est temporairement indisponible. Veuillez réessayer plus tard.</p>
-    </section>
-  </main>
+  <div class="portail">
+    <header class="portail-nav" id="portail-nav">
+      <div class="portail-conteneur portail-nav-inner">
+        <a href="./" class="portail-marque" aria-label="Accueil CHU Novacare">
+          <img src="images/logo.svg" alt="CHU Novacare" width="190" height="64">
+        </a>
+        <nav class="portail-nav-liens" aria-label="Navigation principale">
+          <a href="./">Accueil</a>
+          <a href="#services">Services</a>
+          <a href="#acces">Acces</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <div class="portail-nav-actions">
+          <a href="tel:1515" class="portail-nav-urgence" aria-label="Urgences 24 heures sur 24, SAMU 1515">
+            <span class="pastille" aria-hidden="true"></span>
+            <span class="long">Urgences 24h/24 · </span><strong>SAMU 1515</strong>
+          </a>
+          <button type="button" class="portail-nav-icone" id="btn-recherche" aria-label="Rechercher un service">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          </button>
+          <div class="portail-nav-recherche" id="portail-nav-recherche" role="search">
+            <div class="champ"><input type="search" id="portail-recherche" placeholder="Rechercher un service" aria-label="Rechercher un service" autocomplete="off"></div>
+            <button type="button" class="portail-nav-icone" id="btn-recherche-fermer" aria-label="Fermer la recherche">&times;</button>
+          </div>
+          <button type="button" class="portail-nav-icone" id="btn-theme" aria-label="Basculer le mode sombre" title="Mode clair / sombre">
+            <svg class="ico-lune" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="ico-soleil" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+          </button>
+          <span class="portail-nav-sep" aria-hidden="true"></span>
+          <a href="connexion.html" class="portail-btn portail-btn-contour portail-btn-pill">Acces professionnel</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="portail-hero" aria-label="Presentation du CHU Novacare">
+        <div class="portail-hero-media" id="hero-media" aria-live="off">
+          <div class="portail-slide actif"><img src="images/img_1.jpg" alt="" fetchpriority="high" decoding="async"></div>
+          <div class="portail-slide"><img src="images/img_2png.png" alt="" decoding="async"></div>
+          <div class="portail-slide"><img src="images/img_3.png" alt="" decoding="async"></div>
+          <div class="portail-slide"><img src="images/img_4.jpg" alt="" decoding="async"></div>
+          <div class="portail-slide"><img src="images/imgs_5.jpg" alt="" decoding="async"></div>
+        </div>
+        <div class="portail-hero-inner">
+          <div class="portail-conteneur portail-hero-2col">
+            <div class="portail-hero-contenu">
+              <span class="portail-badge-etab">CHU Novacare · Dakar</span>
+              <h1>Vos soins à Fann, plus simples et plus rapides.</h1>
+              <p class="sous">Le CHU Novacare vous accueille pour des soins, l'enseignement et la recherche. Retrouvez les services et informations pratiques de l'établissement.</p>
+              <div class="portail-hero-actions">
+                <a href="#services" class="portail-btn portail-btn-primaire portail-btn-lg">Découvrir nos services</a>
+                <a href="#acces" class="portail-btn portail-btn-contour-blanc portail-btn-lg">Nous trouver</a>
+              </div>
+              <div class="portail-hero-chiffres" aria-label="Quelques chiffres">
+                <div class="portail-hero-chiffre"><span class="ico" aria-hidden="true">+</span><span class="txt"><strong>180</strong>médecins</span></div>
+                <div class="portail-hero-chiffre"><span class="ico" aria-hidden="true">+</span><span class="txt"><strong>35</strong>services</span></div>
+                <div class="portail-hero-chiffre"><span class="ico" aria-hidden="true">24</span><span class="txt"><strong>24h/24</strong>urgences</span></div>
+              </div>
+            </div>
+            <aside class="portail-hero-glass" aria-label="Informations rapides">
+              <h3>Informations pratiques</h3>
+              <a href="#services" class="portail-hero-glass-item"><span class="ico" aria-hidden="true">+</span><span>Nos services<small>Decouvrez nos specialites</small></span></a>
+              <a href="#acces" class="portail-hero-glass-item"><span class="ico" aria-hidden="true">⌖</span><span>Accès et horaires<small>Avenue Cheikh Anta Diop, Dakar</small></span></a>
+              <a href="tel:1515" class="portail-hero-glass-item"><span class="ico" aria-hidden="true">!</span><span>Urgences<small>SAMU national · 1515</small></span></a>
+            </aside>
+          </div>
+        </div>
+        <button type="button" class="portail-slider-control portail-slider-previous" id="slider-previous" aria-label="Image precedente">‹</button>
+        <button type="button" class="portail-slider-control portail-slider-next" id="slider-next" aria-label="Image suivante">›</button>
+        <div class="portail-hero-points" id="hero-points" role="group" aria-label="Choisir une image">
+          <button class="portail-hero-point actif" data-i="0" aria-label="Image 1" aria-pressed="true"></button>
+          <button class="portail-hero-point" data-i="1" aria-label="Image 2" aria-pressed="false"></button>
+          <button class="portail-hero-point" data-i="2" aria-label="Image 3" aria-pressed="false"></button>
+          <button class="portail-hero-point" data-i="3" aria-label="Image 4" aria-pressed="false"></button>
+          <button class="portail-hero-point" data-i="4" aria-label="Image 5" aria-pressed="false"></button>
+        </div>
+      </section>
+
+      <section class="portail-section alt" id="services">
+        <div class="portail-conteneur">
+          <div class="portail-section-titre">
+            <span class="kicker">Un pôle d'excellence</span>
+            <h2>Nos services</h2>
+            <p>Un hôpital universitaire de référence à Dakar, au service des patients du Sénégal et de la sous-région.</p>
+          </div>
+          <div class="portail-grille">
+            <article class="portail-service"><span class="ico" aria-hidden="true">+</span><h3>Médecine générale</h3><p>Consultations de premier recours, orientation et suivi médical.</p><span class="repere type-ticket">Consultation</span></article>
+            <article class="portail-service"><span class="ico" aria-hidden="true">+</span><h3>Maternité & sage-femme</h3><p>Suivi de grossesse, consultations prénatales et postnatales.</p><span class="repere type-ticket">Maternité</span></article>
+            <article class="portail-service"><span class="ico" aria-hidden="true">+</span><h3>Cardiologie</h3><p>Prise en charge cardiovasculaire, explorations et suivi spécialisé.</p><span class="repere">Spécialité</span></article>
+            <article class="portail-service"><span class="ico" aria-hidden="true">+</span><h3>Néphrologie & hémodialyse</h3><p>Soins spécialisés pour les maladies rénales et la dialyse.</p><span class="repere">Spécialité</span></article>
+            <article class="portail-service"><span class="ico" aria-hidden="true">+</span><h3>Psychiatrie & santé mentale</h3><p>Accompagnement et prise en charge en santé mentale.</p><span class="repere">Spécialité</span></article>
+            <article class="portail-service"><span class="ico" aria-hidden="true">+</span><h3>Neurochirurgie & neurologie</h3><p>Évaluation et traitement des pathologies neurologiques.</p><span class="repere">Spécialité</span></article>
+            <article class="portail-service"><span class="ico" aria-hidden="true">+</span><h3>Imagerie médicale</h3><p>Radiologie, scanner, IRM et échographie.</p><span class="repere">Imagerie</span></article>
+            <article class="portail-service"><span class="ico" aria-hidden="true">+</span><h3>Laboratoire d'analyses</h3><p>Analyses biologiques réalisées sur prescription médicale.</p><span class="repere type-prescription">Sur prescription</span></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="portail-section" id="etapes">
+        <div class="portail-conteneur">
+          <div class="portail-section-titre">
+            <span class="kicker">À votre service</span>
+            <h2>Un accompagnement de proximité</h2>
+            <p>Retrouvez les informations utiles avant votre venue et contactez l'établissement pour préparer votre prise en charge.</p>
+          </div>
+          <div class="portail-etapes">
+            <article class="portail-etape"><h4>Choisissez votre service</h4><p>Consultez la presentation des specialites et des services de l'etablissement.</p></article>
+            <article class="portail-etape"><h4>Préparez votre visite</h4><p>Munissez-vous de vos documents médicaux et des pièces nécessaires à votre prise en charge.</p></article>
+            <article class="portail-etape"><h4>Contactez l'accueil</h4><p>Le standard vous oriente vers le service adapté à votre besoin.</p></article>
+            <article class="portail-etape"><h4>En cas d'urgence</h4><p>Contactez le SAMU au 1515, disponible 24 heures sur 24.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="portail-section alt" id="acces">
+        <div class="portail-conteneur portail-2col">
+          <div>
+            <div class="portail-section-titre" style="text-align:left;margin:0 0 20px">
+              <span class="kicker">Nous trouver</span>
+              <h2 style="margin-top:8px">Accès & horaires</h2>
+            </div>
+            <div class="portail-carte">
+              <p><strong>Adresse</strong><br>Avenue Cheikh Anta Diop, BP 5035 Dakar, Sénégal</p>
+              <p><strong>Consultations</strong><br>Du lundi au vendredi, 8h – 13h (selon les services)</p>
+              <p><strong>Urgences</strong><br>24h/24 et 7j/7 · SAMU national : 1515</p>
+              <p><strong>Standard</strong><br><a href="tel:+221338691818">+221 33 869 18 18</a></p>
+            </div>
+          </div>
+          <div>
+            <div class="portail-cta">
+              <h2>Besoin d'informations ?</h2>
+              <p>Contactez le standard du CHU Novacare pour être orienté vers le bon service.</p>
+              <a href="tel:+221338691818" class="portail-btn portail-btn-succes portail-btn-lg">Appeler le standard</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="portail-footer" id="contact">
+      <div class="portail-conteneur">
+        <div class="portail-footer-grid">
+          <div>
+            <img src="images/logo.svg" alt="CHU Novacare" width="190" height="64" style="height:64px;background:#fff;border-radius:12px;padding:8px;margin-bottom:12px">
+            <p style="font-size:14px;line-height:1.6;color:#94A3B8;max-width:320px">Établissement public d'excellence : soins, enseignement et recherche. Avenue Cheikh Anta Diop, BP 5035 Dakar, Sénégal.</p>
+          </div>
+          <div><h4>Contact</h4><ul><li>Standard : +221 33 869 18 18</li><li>Urgences : 24h/24 · SAMU 1515</li></ul></div>
+          <div><h4>Accès rapide</h4><ul><li><a href="#services">Nos services</a></li><li><a href="#acces">Accès et horaires</a></li><li><a href="connexion.html">Accès professionnel</a></li></ul></div>
+        </div>
+        <div class="portail-footer-bas"><span>© <span id="current-year"></span> CHU Novacare.</span><span>Propulsé par SGES</span></div>
+      </div>
+    </footer>
+  </div>
+  <noscript><p class="portail-conteneur">Le contenu de cette page reste disponible. Activez JavaScript pour utiliser les controles du diaporama et de recherche.</p></noscript>
 </body>
 </html>

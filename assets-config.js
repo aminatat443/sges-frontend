@@ -8,12 +8,8 @@
   const localApiUrl = isLocalHost && frontendIndex !== -1
     ? window.location.origin + (projectPath.length ? '/' + projectPath.join('/') : '') + '/backend/public'
     : '';
-  const localPatientPortalUrl = isLocalHost && frontendIndex !== -1
-    ? window.location.origin + (projectPath.length ? '/' + projectPath.join('/') : '') + '/frontend'
-    : '';
 
   window.SGES_CONFIG = {
-    API_URL: window.SGES_API_URL || localApiUrl,
-    PATIENT_PORTAL_URL: window.SGES_PATIENT_PORTAL_URL || localPatientPortalUrl
+    API_URL: window.SGES_API_URL || localApiUrl || window.location.origin
   };
 })();

@@ -43,7 +43,9 @@
   };
 
   const state = {
+    realm: null,
     user: null,
+    patient: null,
     permissions: [],
     resource: null,
     page: 1,
@@ -76,10 +78,10 @@
         <section class="sges-card portal-auth-card" aria-labelledby="login-title">
           <div class="portal-brand">
             <img src="images/logo.svg" alt="">
-            <span>CHU Novacare<small>Accès professionnel SGES</small></span>
+            <span>CHU Novacare<small>Espace sécurisé</small></span>
           </div>
           <h1 id="login-title">Connexion</h1>
-          <p>Connectez-vous avec votre compte professionnel.</p>
+          <p>Patients et professionnels de santé : connectez-vous avec l’adresse e-mail et le mot de passe de votre compte.</p>
           ${errorMessage ? `<div class="sges-alert sges-alert-danger portal-message" role="alert">${escapeHtml(errorMessage)}</div>` : ''}
           <form id="login-form" class="portal-form">
             <label class="portal-field" for="login-email">
@@ -127,6 +129,33 @@
 
     if (!allowedResources.includes(state.resource)) {
       state.resource = allowedResources[0] || null;
+    }
+
+    function renderPatientShell() {
+      root.innerHTML = `
+        <main class="portal-auth-page">
+          <section class="sges-card portal-auth-card" aria-labelledby="patient-title">
+            <div class="portal-brand">
+              <img src="images/logo.svg" alt="">
+              <span>CHU Novacare<small>Espace patient</small></span>
+            </div>
+            <h1 id="patient-title">Bonjour ${escapeHtml([state.patient.prenom, state.patient.nom].filter(Boolean).join(' '))}</h1>
+            <p>Vous êtes connecté à votre espace patient.</p>
+            <div class="sges-alert sges-alert-info" role="status">
+              Les rendez-vous, consultations et résultats ne sont pas encore disponibles dans l’espace patient Netlify.
+            </div>
+            <div class="portal-patient-account">
+              <strong>Adresse e-mail</strong>
+              <span>${escapeHtml(state.patient.email || '')}</span>
+              ${state.patient.numero_patient ? `<strong>Numéro patient</strong><span>${escapeHtml(state.patient.numero_patient)}</span>` : ''}
+            </div>
+            <div class="portal-patient-actions">
+              <a class="sges-btn sges-btn-secondary" href="./">Retour à l’accueil</a>
+              <button class="sges-btn sges-btn-primary" type="button" id="logout-button">Se déconnecter</button>
+            </div>
+          </section>
+        </main>`;
+      root.querySelector('#logout-button').addEventListener('click', logout);
     }
 
     root.innerHTML = `
@@ -269,10 +298,23 @@
 
   async function loadProfile() {
     const response = await window.SgesApi.get('/api/v1/auth/profile');
-    state.user = response.data && response.data.utilisateur;
+    state.realm = response.data && response.data.realm;
     state.permissions = response.data && Array.isArray(response.data.permissions)
       ? response.data.permissions
       : [];
+
+    if (state.realm === 'patient') {
+      state.patient = response.data && response.data.patient;
+      state.user = null;
+      if (!state.patient) {
+        throw new Error('Profil patient indisponible.');
+      }
+      renderPatientShell();
+      return;
+    }
+
+    state.user = response.data && response.data.utilisateur;
+    state.patient = null;
     if (!state.user) {
       throw new Error('Profil utilisateur indisponible.');
     }
@@ -285,12 +327,14 @@
     try {
       await window.SgesApi.post('/api/v1/auth/logout', {});
       sessionStorage.removeItem('sges_csrf_token');
+      state.realm = null;
       state.user = null;
+      state.patient = null;
       state.permissions = [];
       renderLogin();
     } catch (error) {
       button.disabled = false;
-      const main = root.querySelector('#portal-main');
+      const main = root.querySelector('#portal-main') || root.querySelector('.portal-auth-card');
       if (main) {
         const message = document.createElement('div');
         message.className = 'sges-alert sges-alert-danger portal-message';
@@ -303,7 +347,9 @@
 
   window.addEventListener('sges:unauthorized', function () {
     sessionStorage.removeItem('sges_csrf_token');
+    state.realm = null;
     state.user = null;
+    state.patient = null;
     state.permissions = [];
     renderLogin('Votre session a expiré. Veuillez vous reconnecter.');
   });

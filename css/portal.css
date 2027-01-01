@@ -51,6 +51,35 @@
   color: var(--sges-text-secondary);
 }
 
+.portal-patient-account {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 10px 16px;
+  padding: 16px;
+  margin-bottom: 20px;
+  border: 1px solid var(--sges-border);
+  border-radius: var(--sges-radius-md);
+  background: var(--sges-surface-muted);
+  overflow-wrap: anywhere;
+}
+
+.portal-patient-account strong {
+  color: var(--sges-text-secondary);
+  font-size: 13px;
+}
+
+.portal-patient-account span {
+  color: var(--sges-text);
+  font-size: 14px;
+}
+
+.portal-patient-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .portal-form {
   display: grid;
   gap: 18px;
@@ -250,5 +279,14 @@
 
   .portal-auth-card {
     padding: 24px;
+  }
+
+  .portal-patient-account {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .portal-patient-actions > * {
+    width: 100%;
   }
 }
